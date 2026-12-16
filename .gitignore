@@ -1,0 +1,6 @@
+/pkg/
+/clearly-*.pkg.tar.*
+/node_modules/
+*.log
+.env
+.env.*

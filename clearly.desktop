@@ -1,0 +1,9 @@
+[Desktop Entry]
+Name=Clearly
+Comment=Focus timer, tasks and music
+Exec=/usr/bin/clearly
+Icon=clearly
+Terminal=false
+Type=Application
+Categories=Education;Utility;
+StartupWMClass=clearly

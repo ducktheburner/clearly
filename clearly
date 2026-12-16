@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+set -euo pipefail
+appdir=/usr/lib/clearly
+if [[ ! -f "$appdir/package.json" ]]; then
+  appdir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+fi
+if [[ ${CLEARLY_X11:-0} == 1 ]]; then
+  exec /usr/bin/electron40 "$appdir" --ozone-platform=x11 "$@"
+elif [[ ${XDG_SESSION_TYPE:-} == wayland || -n ${WAYLAND_DISPLAY:-} ]]; then
+  exec /usr/bin/electron40 "$appdir" --ozone-platform=wayland "$@"
+else
+  exec /usr/bin/electron40 "$appdir" "$@"
+fi

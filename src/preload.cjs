@@ -1,0 +1,1 @@
+const {contextBridge,ipcRenderer}=require('electron');const names=['prefs','settings','connect','disconnect','sync','task','music','music-control','log-focus','notify','copy','open','window','discord-presence'];const api={};for(const n of names)api[n]=(...args)=>ipcRenderer.invoke(n,...args);contextBridge.exposeInMainWorld('clearly',api);
