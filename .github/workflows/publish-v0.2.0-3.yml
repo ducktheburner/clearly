@@ -1,0 +1,26 @@
+name: Publish Clearly v0.2.0-3
+on:
+  push:
+    branches:
+      - release-v0.2.0-3-publish
+    paths:
+      - .github/workflows/publish-v0.2.0-3.yml
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: c9d26e990899ac9eb6a9c46ec1fb653800fb2124
+          persist-credentials: false
+      - name: Verify and upload release ZIP
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          file=downloads/Clearly-0.2.0-3-Arch-Niri.zip
+          echo "53726f52fef043138d9d3910195357660c037466271c8912466d0d7ba562a90b  $file" | sha256sum --check
+          gh release create v0.2.0-3 "$file" --target c9d26e990899ac9eb6a9c46ec1fb653800fb2124 --prerelease --title "Clearly Alpha v2 — Niri Update" --notes "Adds Niri/Wayland compatibility configuration, retaining Arch Linux makepkg installation, Electron 40 support, KDE and Hyprland compatibility, and permission fixes. Niri compositor behavior has not been verified on a live Niri session."
