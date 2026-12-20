@@ -2,13 +2,13 @@
 
 # Clearly
 
-**Version 0.2.0-2 · Arch Linux**
+**Version 0.2.0-3 · Alpha v2 Niri compatibility update · Arch Linux**
 
-A translucent study dashboard for Arch Linux (KDE Plasma and Hyprland). No example tasks, names, account credentials or school projects are shipped. A fresh launch displays USER, empty task lists and 0% daily progress. The supplied Clearly logo is installed in the system icon theme and used in the window.
+A translucent study dashboard for Arch Linux (KDE Plasma, Hyprland and Niri). No example tasks, names, account credentials or school projects are shipped. A fresh launch displays USER, empty task lists and 0% daily progress. The supplied Clearly logo is installed in the system icon theme and used in the window.
 
 ## Install
 
-Clone the repository or download the [original Arch ZIP](downloads/Clearly-0.2.0-2-Arch-Portable.zip).
+Clone the repository or [download the Niri-compatible Arch ZIP](downloads/Clearly-0.2.0-3-Arch-Niri.zip).
 
 ```sh
 git clone https://github.com/ducktheburner/clearly.git
@@ -16,13 +16,13 @@ cd clearly
 makepkg -si
 ```
 
-Alternatively, extract the ZIP as your normal user into a fresh folder and open a terminal in `clearly-0.2.0-2` (the folder containing PKGBUILD). Run as your normal user:
+Alternatively, extract the ZIP and open a terminal in the `clearly-0.2.0-3` folder (the folder containing PKGBUILD). Run as your normal user:
 
 ```sh
 makepkg -si
 ```
 
-This package explicitly depends on `electron40`, not npm's Electron download. Electron 40 must be installed or available from your configured package repositories; the package will not silently substitute a different major version. The package also installs playerctl and uses Node.js for build-time tests. The usual Arch base-devel tools and an up-to-date system are prerequisites. If makepkg is missing, install base-devel using your normal full system upgrade workflow (`sudo pacman -Syu --needed base-devel`). Do not use sudo makepkg. No AUR helper, npm install or GitHub Electron download is required.
+This uses the existing Electron 40 package (`electron40`) from Arch's repositories, not npm. The package also installs playerctl and uses Node.js for build-time tests. The usual Arch base-devel tools and an up-to-date system are prerequisites. If makepkg is missing, install base-devel using your normal full system upgrade workflow (`sudo pacman -Syu --needed base-devel`). Do not use sudo makepkg. No AUR helper, npm install or GitHub Electron download is required.
 
 Start from the application menu or `/usr/bin/clearly`. You may delete the extracted build folder after installation. Update by extracting a newer release and running makepkg -si again. Remove with `sudo pacman -R clearly` (your user settings are retained).
 
@@ -62,8 +62,23 @@ Start Spotify desktop and play a track. Clearly uses Linux MPRIS through playerc
 
 Window tint is adjustable (35–100%). Actual desktop blur is controlled by KWin/Hyprland, not CSS. The app does not alter compositor configuration. If native Wayland rendering is problematic, try `CLEARLY_X11=1 clearly` with XWayland installed. Pomodoro, Deep Focus and custom timers support manual breaks, pause, resume and reset. Completed focus time is recorded locally; unfinished timers do not survive app restart.
 
+## Niri
+
+Clearly recognizes a native Niri session through the desktop environment or the NIRI_SOCKET variable. It launches using Electron 40's native Wayland backend and uses the same dashboard, with an adaptive initial window size and compact layout for narrow tiles.
+
+- Click **Float / Tile** in the title bar to toggle Clearly between Niri's floating and tiling layouts. This requires the Niri IPC command and identifies Clearly's own window by PID and title. If identification or IPC fails, use your configured Niri float/tile shortcut (Mod+V in the default configuration). No other windows are modified.
+- Niri manages the stacking and minimize behavior of windows, so the new button replaces the minimize button, and the unsupported always-on-top checkbox is hidden during native Niri sessions. Maximize and close remain available.
+- If you want Clearly to **open floating by default**, copy the rule in `/usr/share/doc/clearly/niri-floating.kdl` into your Niri config (Niri 25.01+).
+- If your Niri version is **26.04 or newer**, you can also copy the optional rule in `/usr/share/doc/clearly/niri-blur.kdl` to enable compositor blur. Earlier versions retain transparency without this blur rule. Do not add the blur rule to older versions.
+- Review your config before saving and use `niri validate` to check it. Clearly does not edit your compositor settings automatically. If the rules do not match on your desktop, inspect Clearly's actual app ID with `niri msg windows` and adjust the match accordingly.
+- If you need XWayland fallback, `CLEARLY_X11=1 clearly` requires a working XWayland integration for your Niri session; the native Niri button is not shown in that mode.
+
+Todoist, Spotify and Discord use the same implementation and configuration as the previous release. Existing settings and account credentials are retained. Niri is a compatibility target; real compositor behavior must still be verified on a Niri desktop.
+
+Documentation: https://niri-wm.github.io/niri/Floating-Windows.html and https://niri-wm.github.io/niri/Window-Effects.html
+
 ## Verification
 
-Node's built-in test suite covers Todoist HTTP behavior, pagination, task grouping, timers and a mock Discord IPC server. No npm dependencies are required. A live Discord account, live Todoist account, real Spotify and actual KDE/Hyprland rendering are not tested in the development environment. This is an unsigned local Arch source package, not an official AUR release.
+Node's built-in test suite covers Todoist HTTP behavior, pagination, task grouping, timers, compositor detection, responsive window dimensions, Niri IPC target selection and a mock Discord IPC server. The socket test is skipped only if the environment prohibits socket creation. No npm dependencies are required. A live Discord account, live Todoist account, real Spotify and actual KDE/Hyprland/Niri rendering are not tested in the development environment. This is an unsigned local Arch source package, not an official AUR release.
 
 References: https://wiki.archlinux.org/title/Creating_packages ; https://wiki.archlinux.org/title/Electron ; https://developer.todoist.com/api/v1/ ; https://github.com/discord/discord-rpc/blob/master/documentation/hard-mode.md

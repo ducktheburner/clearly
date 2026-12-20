@@ -1,0 +1,34 @@
+'use strict';
+
+// Keep compositor-specific behavior isolated from the study functionality.
+function desktopSession(env=process.env, ozone=''){
+  const desktops=[env.XDG_CURRENT_DESKTOP,env.XDG_SESSION_DESKTOP,env.DESKTOP_SESSION]
+    .filter(Boolean).join(':').toLowerCase().split(':');
+  const niri=Boolean(env.NIRI_SOCKET)||desktops.includes('niri');
+  const x11=ozone==='x11'||env.CLEARLY_X11==='1';
+  const wayland=!x11&&(ozone==='wayland'||env.XDG_SESSION_TYPE==='wayland'||Boolean(env.WAYLAND_DISPLAY)||niri);
+  return {niri:niri&&wayland,wayland};
+}
+
+function initialWindow(workArea){
+  const width=Math.min(1360,Math.max(360,workArea.width-48));
+  const height=Math.min(940,Math.max(400,workArea.height-48));
+  return {width,height,minWidth:360,minHeight:400};
+}
+
+// Target only our own managed window. Never send a focus-based action to Niri:
+ // that could accidentally modify another application after focus switches.
+function ownNiriWindow(windows,pid){
+  if(!Array.isArray(windows))throw Error('Niri returned an unexpected window list');
+  const matches=windows.filter(w=>w.pid===pid && w.title==='Clearly' &&
+    Number.isSafeInteger(w.id)&&w.id>0);
+  if(matches.length!==1)throw Error('Could not identify Clearly in Niri. Use your compositor\'s float/tile shortcut instead.');
+  return matches[0].id;
+}
+async function toggleNiriFloating(execFile, pid=process.pid){
+  const options={timeout:2500,maxBuffer:1024*1024};
+  const {stdout}=await execFile('niri',['msg','--json','windows'],options);
+  const id=ownNiriWindow(JSON.parse(stdout),pid);
+  await execFile('niri',['msg','action','toggle-window-floating','--id',String(id)],options);
+}
+module.exports={desktopSession,initialWindow,ownNiriWindow,toggleNiriFloating};

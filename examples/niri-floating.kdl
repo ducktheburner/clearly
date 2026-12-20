@@ -1,0 +1,11 @@
+// Niri 25.01+ — optional rule for Clearly to open floating.
+// Add just this rule to your own niri configuration.
+window-rule {
+    match app-id="^(clearly|Clearly)$"
+    match app-id="^(electron|electron40)$" title="^Clearly$"
+    open-floating true
+    default-column-width { proportion 0.8; }
+    default-window-height { proportion 0.85; }
+    geometry-corner-radius 16
+    clip-to-geometry true
+}

@@ -6,8 +6,8 @@ if [[ ! -f "$appdir/package.json" ]]; then
 fi
 if [[ ${CLEARLY_X11:-0} == 1 ]]; then
   exec /usr/bin/electron40 "$appdir" --ozone-platform=x11 "$@"
-elif [[ ${XDG_SESSION_TYPE:-} == wayland || -n ${WAYLAND_DISPLAY:-} ]]; then
-  exec /usr/bin/electron40 "$appdir" --ozone-platform=wayland "$@"
+elif [[ ${XDG_SESSION_TYPE:-} == wayland || -n ${WAYLAND_DISPLAY:-} || -n ${NIRI_SOCKET:-} ]]; then
+  exec /usr/bin/electron40 "$appdir" --ozone-platform=wayland --class=clearly "$@"
 else
   exec /usr/bin/electron40 "$appdir" "$@"
 fi
