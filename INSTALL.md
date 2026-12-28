@@ -8,7 +8,7 @@ Prerequisites: an up-to-date Arch Linux system, `base-devel` and the normal Arch
 sudo pacman -Syu --needed base-devel
 ```
 
-1. Download the desktop release ZIP from [GitHub Releases](https://github.com/ducktheburner/clearly/releases) after the latest asset is published.
+1. Download the desktop release ZIP from [Clearly 0.2.0-7](https://github.com/ducktheburner/clearly/releases/tag/v0.2.0-7).
 2. Extract as a normal user, not root, preferably into a new folder.
 3. Open a terminal inside the extracted `clearly-0.2.0-7` directory.
 4. Install with:
@@ -57,9 +57,44 @@ CLEARLY_X11=1 clearly
 
 On Niri, use Clearly's Float / Tile control or your compositor's configured shortcut. The optional `examples/niri-floating.kdl` rule in the source (installed under `/usr/share/doc/clearly/`) can be reviewed and copied into your Niri config. Clearly never edits compositor configuration automatically.
 
+## Windows — Clearly 0.2.0-7
+
+Supported target: **Windows 10/11, 64-bit (x64)**.
+
+1. Download `Clearly-0.2.0-7-Windows-x64-Setup.exe` from [Releases](https://github.com/ducktheburner/clearly/releases) when published, or download the ZIP artifact from the [successful Windows Actions build](https://github.com/ducktheburner/clearly/actions/runs/52366743396) and extract the EXE.
+2. Verify the checksum in PowerShell (from the folder containing the EXE):
+
+```powershell
+Get-FileHash .\Clearly-0.2.0-7-Windows-x64-Setup.exe -Algorithm SHA256
+```
+
+Expected SHA-256: `0f0af31a6e0bdf201802734cfaad648e733faaed496a3539e900aec244c17402`.
+
+3. Open the EXE and follow the setup wizard to install Clearly for your user. No separate Electron, Node.js or npm is needed.
+4. Start Clearly from the Start menu or desktop shortcut, then connect your own Todoist account.
+
+The installer is unsigned. Windows may display a publisher warning. Verify the trusted repository and matching checksum, and respect any device security policies. Do not disable antivirus or bypass organizational restrictions. Real-PC setup and live Todoist testing are still pending.
+
+### Updating and uninstalling
+
+Run a newer verified Windows installer when available. Use Windows Settings → Apps → Installed apps to uninstall Clearly. User-local settings and timer history may remain after removal.
+
+### Windows source build
+
+Check out [windows-dev](https://github.com/ducktheburner/clearly/tree/windows-dev/windows). Install Node.js 24 on the development machine, open a shell in the `windows/` folder, and run:
+
+```powershell
+npm install
+npm test
+npm run smoke
+npm run dist
+```
+
+Output: `dist/Clearly-0.2.0-7-Windows-x64-Setup.exe`. The Windows variant uses Electron 45 and per-user NSIS packaging.
+
 ## Android — Clearly 0.1.0-alpha
 
-1. Download the latest Android APK from [Releases](https://github.com/ducktheburner/clearly/releases) after it is published, or download the artifact ZIP from the [verified Actions build](https://github.com/ducktheburner/clearly/actions/runs/52352348400).
+1. Download the Android APK from [Clearly Android Alpha v1](https://github.com/ducktheburner/clearly/releases/tag/android-v0.1.0-alpha), or download the artifact ZIP from the [verified Actions build](https://github.com/ducktheburner/clearly/actions/runs/52352348400).
 2. Extract the APK if you downloaded the Actions ZIP. Check its SHA-256 against the supplied checksum if available.
 3. On an Android 8.0+ device, open the APK and follow the operating system's installation prompts. Only install files from the trusted project repository.
 4. Open Clearly, connect Todoist in Settings and choose a project if desired.
@@ -84,4 +119,4 @@ See the [Android development branch](https://github.com/ducktheburner/clearly/tr
 
 ## Todoist
 
-Use your own Todoist API token from your Todoist integration/developer settings. Paste it into Clearly, not into GitHub, public screenshots or chat. Both desktop and Android can use the same Todoist account; task updates are synced through Todoist. Local timer and preference data are separate on each device.
+Use your own Todoist API token from your Todoist integration/developer settings. Paste it into Clearly, not into GitHub, public screenshots or chat. Linux, Windows and Android can use the same Todoist account; task updates are synced through Todoist. Local timer and preference data are separate on each device.

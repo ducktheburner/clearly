@@ -1,6 +1,25 @@
 # Changelog
 
-## Desktop — 0.2.0-7 (Alpha v2)
+## Windows — 0.2.0-7 (Alpha v2)
+
+### Added
+- First Windows 10/11 x64 setup EXE, with a per-user installer and Start menu/desktop shortcuts.
+- Same compact opaque black-and-white desktop UI and Todoist workflow as the Linux version.
+- Windows window identity and screen-adaptive startup sizing.
+- Windows DPAPI-backed token encryption when available; session-only fallback otherwise.
+- Separate windows-dev source branch and automated Windows build workflow.
+
+### Build and verification
+- Bundled Electron 45; separate Node.js/npm installation not needed for users.
+- 23 automated tests and actual Windows Electron renderer smoke test passed.
+- Installer generation, Windows executable format and SHA-256 checksum verified.
+
+### Limitations
+- Unsigned x64 alpha; Windows may show a publisher warning.
+- Real-PC installation and live Todoist sync need further testing.
+- No 32-bit or ARM64 installers yet.
+
+## Linux Desktop — 0.2.0-7 (Alpha v2)
 
 ### Added
 - Compact opaque monochrome dashboard.
