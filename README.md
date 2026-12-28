@@ -1,84 +1,115 @@
-<p align="center"><img src="src/clearly.png" width="96" alt="Clearly logo"></p>
+<p align="center">
+  <img src="src/clearly.png" alt="Clearly logo" width="96">
+</p>
 
-# Clearly
+<h1 align="center">Clearly</h1>
+<p align="center">A minimal study dashboard for Todoist, focused work and daily progress.</p>
 
-**Version 0.2.0-3 · Alpha v2 Niri compatibility update · Arch Linux**
+<p align="center">
+  <a href="https://github.com/ducktheburner/clearly/releases">Downloads</a> ·
+  <a href="INSTALL.md">Installation</a> ·
+  <a href="CHANGELOG.md">Changelog</a> ·
+  <a href="https://github.com/ducktheburner/clearly/tree/android-dev/android">Android source</a>
+</p>
 
-A translucent study dashboard for Arch Linux (KDE Plasma, Hyprland and Niri). No example tasks, names, account credentials or school projects are shipped. A fresh launch displays USER, empty task lists and 0% daily progress. The supplied Clearly logo is installed in the system icon theme and used in the window.
+## Overview
 
-## Install
+Clearly brings your study tasks, focus timer and daily progress into one distraction-free dashboard. It uses a compact, opaque black-and-white interface, without decorative images, transparency or visible scrollbars. Longer task lists can still scroll when needed.
 
-Clone the repository or [download the Niri-compatible Arch ZIP](downloads/Clearly-0.2.0-3-Arch-Niri.zip).
+| Platform | Version | Status |
+| --- | --- | --- |
+| Arch Linux | **0.2.0-7 — Alpha v2** | Compact monochrome desktop |
+| Android 8.0+ | **0.1.0-alpha — Alpha v1** | Native Android test build |
 
-```sh
-git clone https://github.com/ducktheburner/clearly.git
-cd clearly
+## Features
+
+- Connect your own Todoist account using an API token and choose a project or all projects.
+- Sync today's tasks, overdue tasks and upcoming scheduled tasks.
+- Add and complete tasks; reschedule individual tasks or up to 100 selected tasks at once.
+- Pomodoro (50/10), Deep Focus (90/15) and custom focus sessions.
+- Daily task completion percentage and focused-time tracking.
+- Clean initial state: USER, empty task lists and 0% progress.
+- No Discord or Spotify integrations.
+
+### Desktop
+
+- Electron 40 using Arch's system Electron package.
+- Compact opaque monochrome dashboard and separate window controls.
+- Minimize, maximize/restore, close and fullscreen (F11).
+- KDE Plasma, Hyprland and Niri compatibility targets. GNOME is expected to use the same Wayland/X11 launch path.
+- Native Wayland support, with an XWayland fallback.
+- Niri Float / Tile control and optional floating configuration example.
+
+Desktop compositor behavior has not been tested on each real desktop environment.
+
+### Android
+
+The native Java companion has the same core task and focus features without a heavyweight cross-platform runtime. Its four launcher widgets are:
+
+| Widget | Suggested home-screen size |
+| --- | --- |
+| Task completion circle | 2 × 2 |
+| Scheduled tasks | 4 × 3 |
+| Focus timer | 4 × 2 |
+| Next task | 4 × 2 |
+
+Task reminders are configurable at 2-hour or 3-hour intervals (3 hours by default) and can be disabled. They show due or overdue incomplete tasks only, between **08:00 and 23:59** local time. Android background scheduling and battery management may delay delivery. Notification permission and a successful Todoist sync are required.
+
+## Installation
+
+### Arch Linux
+
+Download the desktop ZIP from [Releases](https://github.com/ducktheburner/clearly/releases) after the latest asset is published. Extract it as your normal user and open a terminal in the extracted folder:
+
+```bash
 makepkg -si
 ```
 
-Alternatively, extract the ZIP and open a terminal in the `clearly-0.2.0-3` folder (the folder containing PKGBUILD). Run as your normal user:
+> [!IMPORTANT]
+> If makepkg reports a write-permission error for `$BUILDDIR`, run:
+>
+> ```bash
+> bash install.sh
+> ```
+>
+> You can also use this permission-safe installer from the start. It builds in a fresh user-owned temporary directory without changing the extracted folder's permissions. Do not run makepkg or install.sh with sudo.
 
-```sh
+The package requires Arch's `electron40`, Bash and normal package-building tools; Node.js runs the build-time tests. There is no npm/Electron download step. Open Clearly from the application menu after installation.
+
+For dependencies, upgrades, uninstalling and compositor troubleshooting, see [INSTALL.md](INSTALL.md).
+
+### Android
+
+Download the APK from [Releases](https://github.com/ducktheburner/clearly/releases) once published, or get it from the [successful Android Actions build](https://github.com/ducktheburner/clearly/actions/runs/52352348400). Extract the Actions artifact ZIP if needed, open the APK on your Android device and follow Android's prompts.
+
+Open Clearly and connect Todoist. To add widgets, long-press your launcher home screen and select Clearly. Enable reminders and allow notification permission in Settings.
+
+**Alpha notice:** The APK is debug-signed, not a production-signed Play Store build. Future CI builds may use a different debug key. The minimum supported Android API is 26 (Android 8.0).
+
+## Connect Todoist
+
+1. Open Settings inside Clearly.
+2. Copy your Todoist API token from your Todoist account's integration/developer settings.
+3. Paste the token into Clearly and save; then sync.
+4. Choose a project if desired.
+
+Do not publish API tokens, private task data or credentials in GitHub commits, issues or screenshots. On desktop, secure token storage depends on the available keyring; without one, the token is session-only. Android stores its token using Android Keystore encryption.
+
+Rescheduling sends due-date updates to Todoist and attempts to preserve supported timed/recurring schedules. Verify any uncertain or partial update in Todoist before retrying.
+
+## Development
+
+Desktop:
+
+```bash
+node --test test/*.test.cjs
 makepkg -si
 ```
 
-This uses the existing Electron 40 package (`electron40`) from Arch's repositories, not npm. The package also installs playerctl and uses Node.js for build-time tests. The usual Arch base-devel tools and an up-to-date system are prerequisites. If makepkg is missing, install base-devel using your normal full system upgrade workflow (`sudo pacman -Syu --needed base-devel`). Do not use sudo makepkg. No AUR helper, npm install or GitHub Electron download is required.
+Android source and automated build workflow are maintained on the [android-dev branch](https://github.com/ducktheburner/clearly/tree/android-dev). The native project uses JDK 17, Android SDK 35 and Gradle 8.10.2.
 
-Start from the application menu or `/usr/bin/clearly`. You may delete the extracted build folder after installation. Update by extracting a newer release and running makepkg -si again. Remove with `sudo pacman -R clearly` (your user settings are retained).
+## Verification and limitations
 
-### Moving from the 0.1.0 source release
+The 0.2.0-7 desktop source passed all 20 automated tests. The Android alpha passed Java logic tests, APK compilation and signature verification in GitHub Actions. Live Todoist interactions, Android launcher widgets, background scheduling and real desktop/device behavior still need testing. Neither build is presented as a production release.
 
-The old install-desktop.sh created a user-local launcher that may hide the new system launcher. If you ran it, inspect these files and remove them **only if they are the old Clearly launchers**:
-
-```sh
-cat ~/.local/bin/clearly ~/.local/share/applications/clearly.desktop
-rm -f ~/.local/bin/clearly ~/.local/share/applications/clearly.desktop
-```
-
-Then open Clearly from the application menu or `/usr/bin/clearly`. Existing saved Todoist configuration and focus history are retained; the old default display name is reset to USER once during migration. Change it in Settings if desired. A connected account may immediately show its real tasks and completion totals.
-
-## Todoist
-
-In Clearly Settings, choose Get API token, copy your Todoist API token on your own device, paste it into Clearly and Connect. Do not share it in chat or screenshots. Choose a project or All projects, and save. The app refreshes active tasks and completed tasks every 45 seconds and after task mutations. Click a task title to select it for focus; use the checkbox to complete/reopen it, the ellipsis to reschedule and + Add to create a task. Today includes overdue tasks. The completion percentage counts task records, including subtasks, not chapters. If the completion-history endpoint fails, local completion counts are labeled as local only. No sample data is generated when disconnected. The timer can also be used without a task.
-
-The Todoist token is encrypted via Electron safeStorage if a secure desktop keyring is available. Without a secure keyring the token is session-only. User data normally lives in ~/.config/Clearly. Disconnect removes the stored token.
-
-## Discord automatic Rich Presence (one-time configuration)
-
-This is real local Discord RPC, not just a preview or a manual status-copy feature. It requires Discord desktop running and a valid public Discord application ID. No user token, bot token or client secret is needed. The application ID is not included because no Clearly app has been registered on your behalf.
-
-1. In Discord's Developer Portal (https://discord.com/developers/applications), create an application named Clearly, if your account is eligible to use the portal. Copy its **Application ID** from General Information. Do not copy a token or secret.
-2. Optional: upload the supplied Clearly logo under the application's Rich Presence art assets with the key `clearly`. The PNG is installed at `/usr/share/icons/hicolor/512x512/apps/clearly.png`.
-3. In Clearly Settings, paste the Application ID, set the optional image key if you uploaded the asset, enable Share current study activity on Discord, and save.
-4. Open the Discord desktop app and enable activity sharing in Discord's Activity Privacy settings if you want your friends to see it. Start a Clearly focus session. The card reports whether Discord acknowledged the update. If it cannot connect, check the Discord client and ID. Native Discord and common Flatpak socket locations are detected; sandbox permissions can still prevent IPC.
-
-Study activity includes the selected subject, task title and elapsed timestamp. Pause, break, resume, reset and close update or clear the presence automatically. Reconnection is attempted if Discord closes or is restarted. Turn sharing off in Settings whenever desired. Since Discord controls its presentation, it may say Playing Clearly, not Studying Clearly; the study details still say Studying. Spotify's special activity layout is not reproducible through the local RPC protocol. Direct messages and server management continue to use the official Discord client shortcut. No self-bot is used.
-
-## Spotify
-
-Start Spotify desktop and play a track. Clearly uses Linux MPRIS through playerctl for play/pause, next/previous, seek and volume. No Spotify developer app or credentials are needed. If your Spotify client does not expose MPRIS, the controls may be unavailable. Check `playerctl -l` and `playerctl -p spotify status`.
-
-## Appearance and focus
-
-Window tint is adjustable (35–100%). Actual desktop blur is controlled by KWin/Hyprland, not CSS. The app does not alter compositor configuration. If native Wayland rendering is problematic, try `CLEARLY_X11=1 clearly` with XWayland installed. Pomodoro, Deep Focus and custom timers support manual breaks, pause, resume and reset. Completed focus time is recorded locally; unfinished timers do not survive app restart.
-
-## Niri
-
-Clearly recognizes a native Niri session through the desktop environment or the NIRI_SOCKET variable. It launches using Electron 40's native Wayland backend and uses the same dashboard, with an adaptive initial window size and compact layout for narrow tiles.
-
-- Click **Float / Tile** in the title bar to toggle Clearly between Niri's floating and tiling layouts. This requires the Niri IPC command and identifies Clearly's own window by PID and title. If identification or IPC fails, use your configured Niri float/tile shortcut (Mod+V in the default configuration). No other windows are modified.
-- Niri manages the stacking and minimize behavior of windows, so the new button replaces the minimize button, and the unsupported always-on-top checkbox is hidden during native Niri sessions. Maximize and close remain available.
-- If you want Clearly to **open floating by default**, copy the rule in `/usr/share/doc/clearly/niri-floating.kdl` into your Niri config (Niri 25.01+).
-- If your Niri version is **26.04 or newer**, you can also copy the optional rule in `/usr/share/doc/clearly/niri-blur.kdl` to enable compositor blur. Earlier versions retain transparency without this blur rule. Do not add the blur rule to older versions.
-- Review your config before saving and use `niri validate` to check it. Clearly does not edit your compositor settings automatically. If the rules do not match on your desktop, inspect Clearly's actual app ID with `niri msg windows` and adjust the match accordingly.
-- If you need XWayland fallback, `CLEARLY_X11=1 clearly` requires a working XWayland integration for your Niri session; the native Niri button is not shown in that mode.
-
-Todoist, Spotify and Discord use the same implementation and configuration as the previous release. Existing settings and account credentials are retained. Niri is a compatibility target; real compositor behavior must still be verified on a Niri desktop.
-
-Documentation: https://niri-wm.github.io/niri/Floating-Windows.html and https://niri-wm.github.io/niri/Window-Effects.html
-
-## Verification
-
-Node's built-in test suite covers Todoist HTTP behavior, pagination, task grouping, timers, compositor detection, responsive window dimensions, Niri IPC target selection and a mock Discord IPC server. The socket test is skipped only if the environment prohibits socket creation. No npm dependencies are required. A live Discord account, live Todoist account, real Spotify and actual KDE/Hyprland/Niri rendering are not tested in the development environment. This is an unsigned local Arch source package, not an official AUR release.
-
-References: https://wiki.archlinux.org/title/Creating_packages ; https://wiki.archlinux.org/title/Electron ; https://developer.todoist.com/api/v1/ ; https://github.com/discord/discord-rpc/blob/master/documentation/hard-mode.md
+See [CHANGELOG.md](CHANGELOG.md) for changes and [LICENSE](LICENSE) for the existing source license. Todoist and its marks belong to their respective owners. Clearly is an independent project, not an official Todoist client.

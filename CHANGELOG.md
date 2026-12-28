@@ -1,0 +1,52 @@
+# Changelog
+
+## Desktop — 0.2.0-7 (Alpha v2)
+
+### Added
+- Compact opaque monochrome dashboard.
+- Dedicated fullscreen mode with F11.
+- Reschedule individual tasks or bulk-reschedule up to 100 tasks to a chosen due date.
+- Permission-safe `install.sh` fallback for unwritable makepkg build directories.
+
+### Changed
+- Refined minimize, maximize/restore and close controls.
+- Smaller dashboard cards and spacing, without a visible outer scrollbar; overflow remains accessible.
+- Simplified task and progress UI, keeping the original focus timer workflow.
+- Fresh installations start with USER, no example tasks and zero progress.
+- Retained native Wayland launch handling for KDE Plasma, Hyprland and Niri, plus XWayland fallback.
+
+### Removed
+- Discord integration and Spotify integration.
+- Transparency and nonessential decorative imagery.
+
+### Installation
+Use `makepkg -si`, or `bash install.sh` when a build-directory permission error occurs. The latter can also be used directly.
+
+### Verification
+All 20 automated desktop tests passed. Real compositor and live-account testing remain pending.
+
+## Android — 0.1.0-alpha (Alpha v1)
+
+### Added
+- First native Android 8.0+ Java build.
+- Opaque black-and-white dashboard, without visible scrollbars.
+- Todoist task syncing, project selection, task creation/completion, and individual/bulk rescheduling.
+- Pomodoro, Deep Focus and custom timers with persisted timer state.
+- Daily completion percentage and focus tracking.
+- Four native home-screen widgets: task completion circle, scheduled tasks, focus timer and next task.
+- Adjustable incomplete-task reminders every 2 or 3 hours, only between 08:00 and 23:59 local time.
+- Encrypted API-token storage using Android Keystore.
+- GitHub Actions debug APK compilation and signature verification on the separate android-dev branch.
+
+### Limitations
+- Debug-signed alpha, not a production-signed build.
+- Real phone/launcher and live Todoist testing remain pending.
+- Background reminders depend on Android scheduling, device power management, permissions and connectivity.
+- Local focus history is not synchronized between desktop and Android.
+
+## Desktop — 0.2.0-3
+
+- Added Niri compatibility, Float / Tile control and an optional floating-window example.
+- Retained existing Arch Linux/Electron 40 packaging and Todoist dashboard.
+
+For downloads, see [GitHub Releases](https://github.com/ducktheburner/clearly/releases).
