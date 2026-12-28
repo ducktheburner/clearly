@@ -1,0 +1,7 @@
+node_modules/
+dist/
+artifact/
+*.log
+.env
+*.pfx
+*.p12

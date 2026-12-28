@@ -1,0 +1,41 @@
+{
+  "name": "clearly",
+  "productName": "Clearly",
+  "version": "0.2.0-7",
+  "private": true,
+  "description": "Clearly monochrome study dashboard for Windows",
+  "author": "Clearly contributors",
+  "main": "src/main.cjs",
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test test/*.test.cjs",
+    "smoke": "electron test/windows-smoke.cjs",
+    "dist": "electron-builder --win nsis --x64 --publish never"
+  },
+  "devDependencies": {
+    "electron": "45.8.2",
+    "electron-builder": "26.18.1"
+  },
+  "build": {
+    "appId": "io.github.ducktheburner.clearly",
+    "productName": "Clearly",
+    "asar": true,
+    "files": ["src/**/*", "package.json", "LICENSE"],
+    "directories": {"output": "dist"},
+    "win": {
+      "target": [{"target": "nsis", "arch": ["x64"]}],
+      "icon": "src/clearly.png",
+      "artifactName": "Clearly-0.2.0-7-Windows-x64-Setup.exe",
+      "requestedExecutionLevel": "asInvoker"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowElevation": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "runAfterFinish": true
+    }
+  }
+}

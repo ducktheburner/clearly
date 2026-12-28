@@ -1,0 +1,56 @@
+name: Clearly Windows x64 alpha build
+on:
+  push:
+    branches: [windows-dev]
+    paths: ['windows/**', '.github/workflows/windows-build.yml']
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-2025
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: windows
+    env:
+      CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Install pinned build tools
+        run: npm install --no-audit --no-fund
+      - name: Unit and compatibility tests
+        run: npm test
+      - name: Windows Electron runtime smoke
+        run: npm run smoke
+      - name: Build unsigned Windows setup
+        run: npm run dist
+      - name: Verify and stage installer
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $name = 'Clearly-0.2.0-7-Windows-x64-Setup.exe'
+          $exe = Join-Path 'dist' $name
+          if (!(Test-Path $exe)) { throw 'Installer missing' }
+          $stream = [System.IO.File]::OpenRead((Resolve-Path $exe))
+          try {
+            if ($stream.ReadByte() -ne 77 -or $stream.ReadByte() -ne 90) { throw 'Not a Windows PE executable' }
+          } finally { $stream.Dispose() }
+          New-Item -ItemType Directory -Force 'artifact' | Out-Null
+          Copy-Item $exe 'artifact'
+          $hash = (Get-FileHash $exe -Algorithm SHA256).Hash.ToLower()
+          "$hash  $name" | Set-Content -Encoding ascii 'artifact/SHA256SUMS.txt'
+          Copy-Item package-lock.json 'artifact'
+          Get-Item $exe | Select-Object Name,Length
+          Write-Output $hash
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Clearly-0.2.0-7-Windows-x64
+          path: windows/artifact/
+          if-no-files-found: error
+          retention-days: 30
+          compression-level: 0
