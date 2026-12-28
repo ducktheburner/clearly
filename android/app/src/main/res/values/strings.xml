@@ -1,0 +1,7 @@
+<resources>
+    <string name="app_name">Clearly</string>
+    <string name="widget_progress">Clearly · Daily progress</string>
+    <string name="widget_scheduled">Clearly · Scheduled tasks</string>
+    <string name="widget_timer">Clearly · Focus timer</string>
+    <string name="widget_next">Clearly · Next task</string>
+</resources>

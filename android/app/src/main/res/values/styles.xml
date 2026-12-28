@@ -1,0 +1,17 @@
+<resources>
+    <style name="ClearlyTheme" parent="android:style/Theme.Material.NoActionBar">
+        <item name="android:fontFamily">sans</item>
+        <item name="android:windowBackground">#101010</item>
+        <item name="android:colorAccent">#F5F5F5</item>
+        <item name="android:statusBarColor">#101010</item>
+        <item name="android:navigationBarColor">#101010</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightNavigationBar">false</item>
+        <item name="android:colorBackground">#101010</item>
+        <item name="android:alertDialogTheme">@style/ClearlyDialog</item>
+    </style>
+    <style name="ClearlyDialog" parent="android:style/Theme.Material.Dialog.Alert">
+        <item name="android:colorAccent">#F5F5F5</item>
+        <item name="android:colorBackground">#191919</item>
+    </style>
+</resources>

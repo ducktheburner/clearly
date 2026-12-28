@@ -1,0 +1,22 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/widget_root" android:orientation="vertical" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@drawable/widget_bg" android:padding="12dp">
+    <LinearLayout android:orientation="horizontal" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical">
+        <TextView android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:text="Scheduled tasks" android:textColor="#FFFFFF" android:textStyle="bold" android:textSize="16sp"/>
+        <TextView android:id="@+id/widget_open" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="View all" android:textColor="#BDBDBD" android:padding="4dp" android:textSize="12sp"/>
+    </LinearLayout>
+    <TextView android:id="@+id/widget_empty" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="No scheduled tasks" android:textColor="#BDBDBD" android:paddingTop="10dp" android:textSize="13sp"/>
+    <LinearLayout android:id="@+id/row1" android:orientation="horizontal" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:gravity="center_vertical">
+        <TextView android:id="@+id/check1" android:layout_width="34dp" android:layout_height="match_parent" android:gravity="center" android:text="□" android:textColor="#F5F5F5" android:textSize="23sp" android:contentDescription="Complete task"/>
+        <TextView android:id="@+id/title1" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:textColor="#F5F5F5" android:maxLines="1" android:ellipsize="end" android:textSize="14sp"/>
+        <TextView android:id="@+id/date1" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="#BDBDBD" android:textSize="11sp" android:paddingStart="5dp"/>
+    </LinearLayout>
+    <LinearLayout android:id="@+id/row2" android:orientation="horizontal" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:gravity="center_vertical">
+        <TextView android:id="@+id/check2" android:layout_width="34dp" android:layout_height="match_parent" android:gravity="center" android:text="□" android:textColor="#F5F5F5" android:textSize="23sp" android:contentDescription="Complete task"/>
+        <TextView android:id="@+id/title2" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:textColor="#F5F5F5" android:maxLines="1" android:ellipsize="end" android:textSize="14sp"/>
+        <TextView android:id="@+id/date2" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="#BDBDBD" android:textSize="11sp" android:paddingStart="5dp"/>
+    </LinearLayout>
+    <LinearLayout android:id="@+id/row3" android:orientation="horizontal" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:gravity="center_vertical">
+        <TextView android:id="@+id/check3" android:layout_width="34dp" android:layout_height="match_parent" android:gravity="center" android:text="□" android:textColor="#F5F5F5" android:textSize="23sp" android:contentDescription="Complete task"/>
+        <TextView android:id="@+id/title3" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:textColor="#F5F5F5" android:maxLines="1" android:ellipsize="end" android:textSize="14sp"/>
+        <TextView android:id="@+id/date3" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="#BDBDBD" android:textSize="11sp" android:paddingStart="5dp"/>
+    </LinearLayout>
+</LinearLayout>

@@ -1,0 +1,44 @@
+name: Clearly Android alpha build
+on:
+  push:
+    branches: [android-dev]
+    paths: ['android/**', '.github/workflows/android-build.yml']
+permissions:
+  contents: read
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.10.2'
+      - name: Android SDK
+        run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
+      - name: Pure Java tests
+        run: |
+          mkdir -p /tmp/clearly-tests
+          javac -d /tmp/clearly-tests android/app/src/main/java/io/github/ducktheburner/clearly/StudyRules.java android/tests/StudyRulesTest.java
+          java -cp /tmp/clearly-tests io.github.ducktheburner.clearly.StudyRulesTest
+      - name: Compile Android APK
+        run: gradle -p android --no-daemon :app:assembleDebug
+      - name: Verify APK and stage artifact
+        run: |
+          mkdir -p android/artifact
+          cp android/app/build/outputs/apk/debug/app-debug.apk android/artifact/Clearly-Android-0.1.0-alpha.apk
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose android/artifact/Clearly-Android-0.1.0-alpha.apk
+          cd android/artifact
+          sha256sum Clearly-Android-0.1.0-alpha.apk > SHA256SUMS.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Clearly-Android-0.1.0-alpha
+          path: android/artifact/
+          if-no-files-found: error
+          retention-days: 30

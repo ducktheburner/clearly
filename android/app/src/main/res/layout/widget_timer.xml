@@ -1,0 +1,9 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/widget_root" android:orientation="vertical" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@drawable/widget_bg" android:padding="12dp">
+    <TextView android:id="@+id/widget_timer_label" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Focus timer" android:textColor="#FFFFFF" android:textStyle="bold" android:textSize="15sp"/>
+    <Chronometer android:id="@+id/widget_chrono" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:gravity="center_vertical" android:textSize="30sp" android:textStyle="bold" android:textColor="#FFFFFF" android:countDown="true"/>
+    <TextView android:id="@+id/widget_time" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:gravity="center_vertical" android:textSize="30sp" android:textStyle="bold" android:textColor="#FFFFFF"/>
+    <LinearLayout android:orientation="horizontal" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical">
+        <TextView android:id="@+id/widget_toggle" android:layout_width="0dp" android:layout_weight="1" android:layout_height="36dp" android:gravity="center" android:background="@drawable/widget_button" android:textColor="#111111" android:textStyle="bold" android:text="Start focus" android:textSize="13sp"/>
+        <TextView android:id="@+id/widget_reset" android:layout_width="38dp" android:layout_height="36dp" android:gravity="center" android:text="↺" android:textColor="#FFFFFF" android:textSize="22sp" android:contentDescription="Reset timer"/>
+    </LinearLayout>
+</LinearLayout>

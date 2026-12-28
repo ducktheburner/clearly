@@ -1,0 +1,8 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/widget_root" android:orientation="horizontal" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@drawable/widget_bg" android:padding="12dp" android:gravity="center_vertical">
+    <LinearLayout android:orientation="vertical" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent" android:gravity="center_vertical">
+        <TextView android:text="Next task" android:textColor="#F5F5F5" android:textStyle="bold" android:textSize="15sp" android:layout_width="match_parent" android:layout_height="wrap_content"/>
+        <TextView android:id="@+id/widget_next_title" android:layout_width="match_parent" android:layout_height="wrap_content" android:paddingTop="5dp" android:textColor="#FFFFFF" android:textSize="16sp" android:maxLines="2" android:ellipsize="end" android:text="No pending tasks"/>
+        <TextView android:id="@+id/widget_next_date" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="#BDBDBD" android:textSize="12sp"/>
+    </LinearLayout>
+    <TextView android:id="@+id/widget_next_check" android:layout_width="40dp" android:layout_height="40dp" android:gravity="center" android:text="□" android:textSize="28sp" android:textColor="#F5F5F5" android:contentDescription="Complete next task"/>
+</LinearLayout>
