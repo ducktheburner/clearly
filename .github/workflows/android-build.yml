@@ -32,17 +32,17 @@ jobs:
           javac -d /tmp/clearly-tests android/app/src/main/java/io/github/ducktheburner/clearly/StudyRules.java android/tests/StudyRulesTest.java
           java -cp /tmp/clearly-tests io.github.ducktheburner.clearly.StudyRulesTest
       - name: Compile Android APK
-        run: gradle -p android --no-daemon :app:assembleDebug
+        run: gradle -p android --no-daemon :app:testDebugUnitTest :app:assembleDebug
       - name: Verify APK and stage artifact
         run: |
           mkdir -p android/artifact
-          cp android/app/build/outputs/apk/debug/app-debug.apk android/artifact/Clearly-Android-0.1.0-alpha.apk
-          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose android/artifact/Clearly-Android-0.1.0-alpha.apk
+          cp android/app/build/outputs/apk/debug/app-debug.apk android/artifact/Clearly-Android-0.2.0-alpha.apk
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose android/artifact/Clearly-Android-0.2.0-alpha.apk
           cd android/artifact
-          sha256sum Clearly-Android-0.1.0-alpha.apk > SHA256SUMS.txt
+          sha256sum Clearly-Android-0.2.0-alpha.apk > SHA256SUMS.txt
       - uses: actions/upload-artifact@v4
         with:
-          name: Clearly-Android-0.1.0-alpha
+          name: Clearly-Android-0.2.0-alpha
           path: android/artifact/
           if-no-files-found: error
           retention-days: 30

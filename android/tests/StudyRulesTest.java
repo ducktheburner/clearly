@@ -14,6 +14,16 @@ public class StudyRulesTest {
         check(StudyRules.clock(3000000).equals("50:00"));
         check(StudyRules.movedDate("2026-12-28","2027-01-02","").equals("2027-01-02"));
         check(StudyRules.movedDate("2026-12-28T10:30:00","2027-01-02","").equals("2027-01-02T10:30"));
+        check(!StudyRules.summaryDue(start.withHour(21).withMinute(59),"",22*60));
+        check(StudyRules.summaryDue(start.withHour(22),"",22*60));
+        check(!StudyRules.summaryDue(start.withHour(23),start.toLocalDate().toString(),22*60));
+        check(!StudyRules.summaryDue(start.plusDays(1).withHour(0),"",22*60));
+        check(StudyRules.widgetRows(90,100)==1);
+        check(StudyRules.widgetRows(360,100)==6);
+        check(StudyRules.widgetRows(180,115)<=StudyRules.widgetRows(180,85));
+        check(StudyRules.firstWeekday(YearMonth.of(2027,2))==0);
+        check(StudyRules.firstWeekday(YearMonth.of(2027,1))==4);
+        check(StudyRules.reminderDue(start,start.minusHours(9).toInstant().toEpochMilli(),3));
         System.out.println("StudyRules tests passed");
     }
 }

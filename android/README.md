@@ -1,25 +1,28 @@
-# Clearly for Android — 0.1.0-alpha
+# Clearly for Android — 0.2.0-alpha
 
-Native Android companion to Clearly desktop. Android 8.0+ (API 26), monochrome opaque dashboard, no visible scrollbar. No Discord or Spotify.
+Native Android companion to Clearly desktop (Android 8.0+ / API 26). A compact opaque monochrome interface with hidden scrollbars and no Spotify or Discord. New installations start with USER, no sample tasks, and zero progress.
 
-- Todoist API token stored using Android Keystore; manually connect in Settings.
-- Sync tasks and projects, focus selection, create/complete tasks, reschedule one or up to 100 selected tasks. Rescheduling uses the Todoist Sync API to preserve supported due times/recurrence. Check the result in Todoist after a recurring-task change.
-- Pomodoro 50/10, deep focus 90/15 and custom timer; timer state survives reopening.
-- Four launcher widgets: Completion (2×2), Scheduled tasks (4×3, up to 3 entries), Focus timer (4×2), Next task (4×2). Long-press the launcher and add Clearly widgets. Launcher grid sizes are approximate.
-- Incomplete due-task reminders every 3 hours by default (choose 2 hours or disable), only from 08:00 to 23:59 local time. Allow notification permission in Settings. Android background scheduling is inexact and depends on device power management and connectivity. Reminders use successful sync results.
-- No hardcoded user details or sample tasks. Default USER, zero progress.
-- Completion includes completed tasks returned by Todoist for today and currently due/overdue tasks; when completed history is unavailable, the local completion cache is used.
+## What's new
 
-## Build
+- Calendar: browse months, view scheduled tasks on a selected date, add or reschedule tasks.
+- Quick notes: create, edit, save and delete private on-device notes. Notes are not synced to Todoist; use Save to keep edits.
+- Offline mode: after connecting and syncing, cached tasks and projects remain available. Add, complete and reschedule tasks offline. Pending changes are persisted before sending, use Todoist Sync command UUIDs, and display pending states. Confirmed edits wait for refresh; unresolved or stale edits appear in Review. Check the actual Todoist state before dismissing an ambiguous edit. Updates sent by other clients can still race with Clearly because Todoist does not offer conditional writes. Keep a backup of important notes and review unsynced changes before disconnecting or reinstalling.
+- Customize dashboard: show/hide and reorder the four existing panels. Calendar and Quick notes are separate views.
+- Same four launcher widgets (Completion circle, Scheduled tasks, Focus timer, Next task). Long-press to resize in a compatible launcher. Each installed widget has separate charcoal/black/light monochrome appearance, text/ring scale, and applicable task filter. Scheduled task row count adapts to available size (up to six). Configure when adding or via Settings → Customize home-screen widgets. Launcher grid limits apply.
+- Hinglish task reminders with rotating friendly wording and up to three incomplete task names; choose 2h, 3h or disable. Quiet hours are midnight to 8 AM local time. Offline reminders only use a same-day saved list, explicitly identified as saved data.
+- Daily Hinglish study summary with tasks completed, remaining due tasks, pending sync edits and focused minutes. Default 10 PM local time, adjustable or disabled in Settings. It is sent once per local day, never outside 8 AM–11:59 PM. Android's background jobs and alarms are inexact and can be delayed by power management and device settings.
 
-JDK 17, Android SDK 35, Android Build Tools 35.0.0 and Gradle 8.10.2:
+## Existing features
+
+Connect your Todoist account with your own API token in Settings. The token is encrypted with Android Keystore; tasks, notes, cache and widget preferences are private app data but not encrypted as a whole. No separate server is used. Manual sync, projects, single and bulk rescheduling, selected focus task, Pomodoro 50/10, Deep Focus 90/15, and custom timer remain. A completed pending edit is counted only after Todoist confirms it. Recurrence and supported due times are preserved; unusual due-date formats should be reviewed in Todoist. Fullscreen desktop controls are not part of Android.
+
+## Installation and testing
+
+Download the matching APK and verify its SHA-256. This is a debug-signed alpha, not a Play Store release. The previous CI debug signing key is not available; an update over the previous APK may fail with a signature mismatch. If so, back up any local data and finish pending sync changes before uninstalling the old alpha and installing this one. Uninstall deletes local app data, including notes and settings; Todoist data remains in Todoist. Respect your device's security settings.
+
+The `android-dev` branch builds using JDK 17, Android SDK/Build Tools 35, and Gradle 8.10.2:
 ```sh
-gradle -p android :app:assembleDebug
+gradle -p android :app:testDebugUnitTest :app:assembleDebug
 ```
-APK: `android/app/build/outputs/apk/debug/app-debug.apk`.
 
-The separate android-dev branch runs a GitHub Actions build and uploads the debug APK and SHA-256 checksum. Download the artifact ZIP from a successful Actions run, extract it, and install the APK. Debug builds are for testing only; CI debug signing keys may change between runs, and a later build may require uninstalling the previous alpha first. No production release key is included. Verify the build before installing. Desktop branches, packaging and releases are independent.
-
-## Alpha status
-
-Compilation and pure Java logic checks are automated. Real device, launcher, Android background scheduling and live Todoist interaction require testing with a user's own account.
+CI runs pure Java scheduling/calendar/resize-rule tests and JVM queue tests, compiles the APK, checks its debug signature, and uploads the APK plus SHA-256. Real devices, varied launchers, notification delivery timing and live Todoist accounts still need testing. Linux and Windows releases are unchanged.

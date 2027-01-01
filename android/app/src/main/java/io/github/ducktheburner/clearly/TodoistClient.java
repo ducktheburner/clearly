@@ -28,32 +28,53 @@ final class TodoistClient {
             String next=o.optString("next_cursor","");if(next.isEmpty()||next.equals("null"))return all;if(next.equals(cursor))throw new IOException("Repeated Todoist page.");cursor=next;
         }throw new IOException("Too many Todoist pages.");
     }
-    void sync(Store s)throws Exception{
+    static final class Snapshot {
+        final JSONArray tasks,projects,done;
+        Snapshot(JSONArray t,JSONArray p,JSONArray d){tasks=t;projects=p;done=d;}
+    }
+    Snapshot fetch()throws Exception{
         JSONArray tasks=pages("/tasks"),projects=pages("/projects"),done=null;
         try{LocalDate d=LocalDate.now();ZoneId z=ZoneId.systemDefault();done=pages("/tasks/completed/by_completion_date?since="+enc(d.atStartOfDay(z).toInstant().toString())+"&until="+enc(Instant.now().toString()));}catch(Exception ignored){}
-        if(token.equals(s.token()))s.cache(tasks,projects,done);
+        return new Snapshot(tasks,projects,done);
     }
-    void close(Store.Task t)throws Exception{req("POST","/tasks/"+enc(t.id)+"/close",null,null);}
-    void add(String title,String date,String project)throws Exception{JSONObject o=new JSONObject().put("content",title);if(!date.isEmpty())o.put("due_date",date);if(!project.isEmpty())o.put("project_id",project);req("POST","/tasks",o.toString(),"application/json");}
-    void reschedule(List<Store.Task> tasks,String date)throws Exception {
-        JSONArray cmds=new JSONArray();for(Store.Task t:tasks){
-            JSONObject due=new JSONObject();JSONObject old=t.due;
-            String original=old==null?"":old.optString("datetime",old.optString("date",""));
-            if(original.equals("null"))original=old.optString("date","");
-            String zone=old==null?"":old.optString("timezone","");
-            if(zone.equals("null"))zone="";
-            due.put("date",StudyRules.movedDate(original,date,zone));
-            if(old!=null&&old.optBoolean("is_recurring")){
-                String str=old.optString("string","");if(str.isEmpty())throw new IOException("Recurring schedule unavailable; reschedule in Todoist.");
-                due.put("string",str).put("is_recurring",true);
-                if(!old.isNull("lang"))due.put("lang",old.optString("lang"));
+    void cache(Store s,Snapshot snap,JSONArray q)throws Exception{
+        // Preserve locally confirmed closures if the server's history is briefly delayed.
+        JSONArray done=snap.done;
+        if(done!=null){for(int i=0;i<q.length();i++){JSONObject r=q.getJSONObject(i);if(PendingChanges.state(r).equals("confirmed")&&PendingChanges.type(r).equals("item_close")&&StudyRules.today().equals(r.optString("confirmedDay"))){JSONObject task=r.optJSONObject("snapshot");if(task!=null&&PendingChanges.task(done,task.optString("id"))==null)done.put(task);}}}
+        s.cache(token,snap.tasks,snap.projects,done,q,true);
+    }
+    void sync(Store s)throws Exception{
+        try{
+            s.requireAccount(token);s.drainWidgetInbox(token);
+            Snapshot fresh=fetch();JSONArray q=s.queue();cache(s,fresh,q);q=s.queue();
+            JSONArray commands=new JSONArray();long now=System.currentTimeMillis();
+            for(int i=0;i<q.length();i++){
+                JSONObject item=q.getJSONObject(i);String st=PendingChanges.state(item);
+                if(!st.equals("queued")&&!st.equals("attempted"))continue;
+                String problem=PendingChanges.validation(item,fresh.tasks,now);
+                if(!problem.isEmpty()){item.put("state","failed").put("reason",problem);continue;}
+                if(st.equals("queued"))item.put("attemptedAt",now);
+                item.put("state","attempted");commands.put(item.getJSONObject("command"));
             }
-            if(!zone.isEmpty())due.put("timezone",zone);
-            cmds.put(new JSONObject().put("type","item_update").put("uuid",UUID.randomUUID().toString()).put("args",new JSONObject().put("id",t.id).put("due",due)));
-        }
-        JSONObject result=req("POST","/sync","commands="+enc(cmds.toString()),"application/x-www-form-urlencoded");
-        JSONObject statuses=result.optJSONObject("sync_status");int failed=0;
-        for(int i=0;i<cmds.length();i++)if(statuses==null||!"ok".equals(statuses.optString(cmds.getJSONObject(i).getString("uuid"))))failed++;
-        if(failed!=0)throw new IOException(failed+" change(s) not confirmed. Sync to check results.");
+            // Persist even rejected commands; never issue a network mutation until its UUID is durable.
+            s.saveQueue(token,q);
+            if(commands.length()==0)return;
+            s.requireAccount(token);
+            JSONObject response=req("POST","/sync","commands="+enc(commands.toString()),"application/x-www-form-urlencoded");
+            JSONObject statuses=response.optJSONObject("sync_status"),mapping=response.optJSONObject("temp_id_mapping");
+            for(int i=0;i<q.length();i++){
+                JSONObject item=q.getJSONObject(i);if(!PendingChanges.state(item).equals("attempted"))continue;
+                JSONObject cmd=item.getJSONObject("command");String uid=cmd.getString("uuid");Object status=statuses==null?null:statuses.opt(uid);
+                if("ok".equals(status)){
+                    item.put("state","confirmed").put("confirmedDay",StudyRules.today());
+                    if(mapping!=null&&cmd.has("temp_id"))item.put("serverId",mapping.optString(cmd.optString("temp_id"),PendingChanges.target(item)));
+                }else if(status instanceof JSONObject){
+                    int code=((JSONObject)status).optInt("http_code",0);
+                    if(code>=400&&code<500&&code!=408&&code!=429)item.put("state","failed").put("reason","Todoist rejected this change (HTTP "+code+"). Review before editing.");
+                }
+            }
+            s.saveResults(token,q);
+            cache(s,fetch(),q);
+        }catch(Exception e){s.markSyncError(token,e.getMessage()==null?"Sync unavailable":e.getMessage());throw e;}
     }
 }

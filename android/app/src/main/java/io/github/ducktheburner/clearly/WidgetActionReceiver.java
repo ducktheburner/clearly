@@ -1,6 +1,5 @@
 package io.github.ducktheburner.clearly;
 import android.content.*;
-import android.os.*;
 import android.widget.Toast;
 public class WidgetActionReceiver extends BroadcastReceiver {
     @Override public void onReceive(Context context,Intent i){
@@ -8,9 +7,9 @@ public class WidgetActionReceiver extends BroadcastReceiver {
         if("toggle".equals(action)){s.toggle();StudyRuntime.timerChanged(c);}
         else if("reset".equals(action)){s.reset();StudyRuntime.timerChanged(c);}
         else if("complete".equals(action)){
-            String id=i.getStringExtra("task");PendingResult result=goAsync();
-            StudyRuntime.IO.execute(()->{try{Store current=new Store(c);Store.Task task=null;for(Store.Task t:current.tasks())if(t.id.equals(id)){task=t;break;}if(task!=null){TodoistClient api=new TodoistClient(current.token());api.close(task);current.markDone(task);api.sync(current);}StudyRuntime.changed(c);}
-                catch(Exception e){new Handler(Looper.getMainLooper()).post(()->Toast.makeText(c,"Task update not confirmed. Open Clearly to sync.",Toast.LENGTH_LONG).show());}finally{result.finish();}});
+            // Persist a small local inbox record now; no network on this broadcast.
+            try{s.widgetClose(i.getStringExtra("task"));StudyRuntime.changed(c);StudyRuntime.syncSoon(c);Toast.makeText(c,"Task queued for sync",Toast.LENGTH_SHORT).show();}
+            catch(Exception e){Toast.makeText(c,e.getMessage()==null?"Open Clearly to review task":e.getMessage(),Toast.LENGTH_LONG).show();}
         }
     }
 }
