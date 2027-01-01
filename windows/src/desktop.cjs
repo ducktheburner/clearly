@@ -12,9 +12,28 @@ function desktopSession(env=process.env, ozone='',platform='linux'){
 }
 
 // Electron 40 needs an alpha-enabled native surface to clip frameless corners.
-function windowSurface(env=process.env){
+function windowSurface(env=process.env,platform=process.platform){
   const squareCorners=env.CLEARLY_SQUARE_CORNERS==='1';
-  return {squareCorners,transparent:!squareCorners,backgroundColor:squareCorners?'#101010':'#00000000'};
+  const nativeShape=platform==='win32'&&!squareCorners;
+  const transparent=platform!=='win32'&&!squareCorners;
+  return {squareCorners,nativeShape,transparent,backgroundColor:transparent?'#00000000':'#101010'};
+}
+// A rounded native window region made of one-DIP horizontal strips.
+// It clips the actual Windows HWND, without creating a transparent BrowserWindow
+// that cannot enter fullscreen reliably. Use the CSS radius scaled by page zoom.
+function roundedRegion(width,height,radius){
+  const w=Math.floor(width),h=Math.floor(height),r=Math.max(0,Math.min(Math.round(radius),Math.floor(w/2),Math.floor(h/2)));
+  if(!r)return [];
+  const rects=[];
+  for(let y=0;y<r;y++){
+    const inset=Math.ceil(r-Math.sqrt(r*r-(r-y-.5)**2));
+    if(w>2*inset){
+      rects.push({x:inset,y,width:w-2*inset,height:1});
+      rects.push({x:inset,y:h-y-1,width:w-2*inset,height:1});
+    }
+  }
+  if(h>2*r)rects.push({x:0,y:r,width:w,height:h-2*r});
+  return rects;
 }
 
 function initialWindow(workArea){
@@ -38,4 +57,4 @@ async function toggleNiriFloating(execFile, pid=process.pid){
   const id=ownNiriWindow(JSON.parse(stdout),pid);
   await execFile('niri',['msg','action','toggle-window-floating','--id',String(id)],options);
 }
-module.exports={desktopSession,windowSurface,initialWindow,ownNiriWindow,toggleNiriFloating};
+module.exports={desktopSession,windowSurface,roundedRegion,initialWindow,ownNiriWindow,toggleNiriFloating};

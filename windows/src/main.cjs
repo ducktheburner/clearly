@@ -5,7 +5,7 @@ const {day,pages}=require('./core.cjs');
 const {defaultConfig,migrateConfig,dashboard,zoom}=require('./preferences.cjs');
 const {OfflineStore}=require('./offline.cjs');
 const {Notes,writeJson}=require('./local.cjs');
-const {desktopSession,windowSurface,initialWindow,toggleNiriFloating}=require('./desktop.cjs');
+const {desktopSession,windowSurface,roundedRegion,initialWindow,toggleNiriFloating}=require('./desktop.cjs');
 const exec=promisify(execFile);
 app.setName('Clearly');
 if(process.platform==='linux')app.setDesktopName('clearly.desktop');
@@ -13,6 +13,7 @@ if(process.platform==='win32')app.setAppUserModelId('io.github.ducktheburner.cle
 const {secureStorageAvailable}=require('./storage.cjs');
 const desktop=desktopSession(process.env,app.commandLine.getSwitchValue('ozone-platform'),process.platform);
 const surface=windowSurface();
+let nativeShapeKey=null,shapeUnavailable=false,transitioning=false;
 let win,tray,sessionToken='',config=defaultConfig(),offline,notes,offlineError,notesError,quitting=false,focusMode=false,serial=Promise.resolve();
 const file=()=>path.join(app.getPath('userData'),'settings.json');
 function save(){writeJson(file(),config)}
@@ -25,12 +26,27 @@ function store(){if(!offline)throw Error(offlineError||'Offline data unavailable
 function noteStore(){if(!notes)throw Error(notesError||'Notes unavailable');return notes}
 function showWindow(){if(!win||win.isDestroyed())return;if(win.isMinimized())win.restore();win.show();win.focus()}
 function send(name,value){if(win&&!win.isDestroyed())win.webContents.send(name,value)}
-function windowState(){return {fullscreen:win.isFullScreen(),maximized:win.isMaximized(),focusMode,zoom:config.zoom,squareCorners:surface.squareCorners}}
-function sendWindowState(){send('window-state',windowState())}
+function windowState(){return {fullscreen:win.isFullScreen(),maximized:win.isMaximized(),focusMode,zoom:config.zoom,squareCorners:surface.squareCorners||shapeUnavailable}}
+function applyNativeCorners(forceSquare=false){
+  if(!surface.nativeShape||shapeUnavailable||!win||win.isDestroyed())return;
+  const expanded=forceSquare||transitioning||win.isMaximized()||win.isFullScreen();
+  const [width,height]=win.getSize(),radius=Math.round(16*config.zoom/100);
+  const key=expanded?'square':width+':'+height+':'+radius;
+  if(nativeShapeKey===key)return;
+  // Cache the key before setShape in case Windows sends redundant resize events.
+  nativeShapeKey=key;
+  try{win.setShape(expanded?[]:roundedRegion(width,height,radius))}
+  catch{shapeUnavailable=true;try{win.setShape([])}catch{}}
+}
+function sendWindowState(){applyNativeCorners();send('window-state',windowState())}
+function windowTransition(fn){
+  transitioning=true;applyNativeCorners(true);
+  try{fn()}finally{transitioning=false;sendWindowState()}
+}
 function setZoom(value){config.zoom=zoom(value);win.webContents.setZoomFactor(config.zoom/100);save();sendWindowState()}
-function exitFullscreen(){focusMode=false;if(win.isFullScreen())win.setFullScreen(false);sendWindowState()}
-function toggleFullscreen(){if(win.isFullScreen()||focusMode)exitFullscreen();else{win.setFullScreen(true);sendWindowState()}}
-function enterFocus(){showWindow();focusMode=true;win.setFullScreen(true);sendWindowState()}
+function exitFullscreen(){focusMode=false;if(win.isFullScreen())windowTransition(()=>win.setFullScreen(false));else sendWindowState()}
+function toggleFullscreen(){if(win.isFullScreen()||focusMode)exitFullscreen();else windowTransition(()=>win.setFullScreen(true))}
+function enterFocus(){showWindow();focusMode=true;windowTransition(()=>win.setFullScreen(true))}
 function refreshTray(){
   if(!config.trayEnabled){if(tray){tray.destroy();tray=null}return}
   if(tray)return;
@@ -58,9 +74,10 @@ app.whenReady().then(()=>{
   try{offline=new OfflineStore(path.join(app.getPath('userData'),'offline.json'));if(token())offline.bind(token())}catch(e){offline=undefined;offlineError=e.message}
   try{notes=new Notes(path.join(app.getPath('userData'),'notes.json'))}catch(e){notesError=e.message}
   const size=desktop.niri?initialWindow(screen.getPrimaryDisplay().workAreaSize):{...initialWindow(screen.getPrimaryDisplay().workAreaSize),minWidth:360,minHeight:400};
-  win=new BrowserWindow({...size,frame:false,transparent:surface.transparent,backgroundColor:surface.backgroundColor,fullscreenable:true,resizable:true,title:'Clearly',icon:path.join(__dirname,'clearly.png'),alwaysOnTop:!desktop.niri&&!!config.top,webPreferences:{preload:path.join(__dirname,'preload.cjs'),contextIsolation:true,nodeIntegration:false,sandbox:true,backgroundThrottling:false}});
+  win=new BrowserWindow({...size,frame:false,...(process.platform==='win32'?{roundedCorners:false}:{}),transparent:surface.transparent,backgroundColor:surface.backgroundColor,fullscreenable:true,resizable:true,title:'Clearly',icon:path.join(__dirname,'clearly.png'),alwaysOnTop:!desktop.niri&&!!config.top,webPreferences:{preload:path.join(__dirname,'preload.cjs'),contextIsolation:true,nodeIntegration:false,sandbox:true,backgroundThrottling:false}});
   win.webContents.setWindowOpenHandler(()=>({action:'deny'}));win.webContents.on('will-navigate',e=>e.preventDefault());
-  win.webContents.on('did-finish-load',()=>win.webContents.setZoomFactor(config.zoom/100));
+  win.webContents.on('did-finish-load',()=>{win.webContents.setZoomFactor(config.zoom/100);sendWindowState()});
+  if(surface.nativeShape){applyNativeCorners();win.on('resize',applyNativeCorners.bind(null,false));win.on('restore',sendWindowState);}
   refreshTray();
   win.on('close',event=>{if(!quitting&&config.closeToTray&&tray){event.preventDefault();exitFullscreen();win.hide()}});
   register('prefs',()=>prefs());
@@ -115,7 +132,7 @@ app.whenReady().then(()=>{
     else if(action==='exit-fullscreen')exitFullscreen();
     else if(action==='float'){if(!desktop.niri)throw Error('Niri is not active');await toggleNiriFloating(exec)}
     else if(action==='min'&&!desktop.niri)win.minimize();
-    else if(action==='max'){if(win.isFullScreen())exitFullscreen();else win.isMaximized()?win.unmaximize():win.maximize()}
+    else if(action==='max'){if(win.isFullScreen())exitFullscreen();else windowTransition(()=>win.isMaximized()?win.unmaximize():win.maximize())}
     else if(action==='hide'){if(!tray)throw Error('Enable the system tray in Settings first.');exitFullscreen();win.hide()}
     else if(action==='close'){win.close();return}
     return windowState();

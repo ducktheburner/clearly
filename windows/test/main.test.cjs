@@ -6,7 +6,7 @@ test('main process mocked Electron IPC, persistent UI scale, tray background mod
   Object.assign(app,{setName(){},setDesktopName(){},setAppUserModelId(){},getPath:()=>dir,commandLine:{getSwitchValue:()=>''},requestSingleInstanceLock:()=>true,whenReady:()=>Promise.resolve(),quit(){this.emit('before-quit');this.quitCalled=true}});
   class BrowserWindow extends EventEmitter{
     constructor(opts){super();win=this;this.opts=opts;this.webContents=new EventEmitter();Object.assign(this.webContents,{mainFrame:{},setWindowOpenHandler(){},setZoomFactor(v){win.scale=v},send(...a){sent.push(a)}});this.fullscreen=false;this.maximized=false;this.visible=true}
-    isDestroyed(){return false}isFullScreen(){return this.fullscreen}isMaximized(){return this.maximized}isMinimized(){return false}setFullScreen(v){this.fullscreen=v;this.emit(v?'enter-full-screen':'leave-full-screen')}setAlwaysOnTop(){}show(){this.visible=true}hide(){this.visible=false}focus(){}loadFile(){this.webContents.emit('did-finish-load')}close(){let cancelled=false;this.emit('close',{preventDefault(){cancelled=true}});if(!cancelled)this.closed=true}
+    getSize(){return [1200,800]}setShape(rects){this.shape=rects}isDestroyed(){return false}isFullScreen(){return this.fullscreen}isMaximized(){return this.maximized}isMinimized(){return false}setFullScreen(v){this.fullscreen=v;this.emit(v?'enter-full-screen':'leave-full-screen')}setAlwaysOnTop(){}show(){this.visible=true}hide(){this.visible=false}focus(){}loadFile(){this.webContents.emit('did-finish-load')}close(){let cancelled=false;this.emit('close',{preventDefault(){cancelled=true}});if(!cancelled)this.closed=true}
   }
   class Tray extends EventEmitter{constructor(){super();tray=this}setToolTip(v){this.tip=v}setContextMenu(m){this.menu=m}destroy(){this.destroyed=true}}
   const electron={app,BrowserWindow,Tray,Menu:{buildFromTemplate:x=>x},ipcMain:{handle:(n,fn)=>handlers.set(n,fn)},screen:{getPrimaryDisplay:()=>({workAreaSize:{width:1360,height:940}})},safeStorage:{isEncryptionAvailable:()=>false},shell:{},Notification:{isSupported:()=>false}};
@@ -16,7 +16,7 @@ test('main process mocked Electron IPC, persistent UI scale, tray background mod
   await new Promise(r=>setImmediate(r));assert.ok(win);assert.ok(tray);
   const call=(name,...args)=>handlers.get(name)({sender:win.webContents,senderFrame:win.webContents.mainFrame},...args);
   await assert.rejects(handlers.get('prefs')({sender:{}}),/Invalid sender/);
-  assert.equal(win.opts.transparent,true);assert.equal(win.opts.backgroundColor,'#00000000');assert.equal(win.opts.resizable,true);assert.equal((await call('window','state')).squareCorners,false);
+  assert.equal(win.opts.transparent,process.platform!=='win32');assert.equal(win.opts.backgroundColor,process.platform==='win32'?'#101010':'#00000000');if(process.platform==='win32')assert.ok(win.shape.length>0);assert.equal(win.opts.resizable,true);assert.equal((await call('window','state')).squareCorners,false);
   assert.equal((await call('prefs')).zoom,100);assert.equal(win.opts.webPreferences.backgroundThrottling,false);
   await call('settings',{zoom:125,trayEnabled:true,closeToTray:true});assert.equal(win.scale,1.25);assert.equal(JSON.parse(fs.readFileSync(path.join(dir,'settings.json'))).zoom,125);
   let state=await call('window','focus');assert.equal(state.focusMode,true);assert.equal(win.fullscreen,true);

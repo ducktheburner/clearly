@@ -10,7 +10,7 @@ This alpha installer is unsigned; Windows may display a publisher warning. Respe
 
 ## Rounded corners
 
-Normal windows use the same opaque dashboard and 16 CSS pixel outer corner radius as the Linux build, with an alpha-enabled native backing surface. Maximized and fullscreen windows use square corners. Electron's transparent surfaces can affect native edge resizing and Windows system-menu/title-bar maximization; use Clearly's own window buttons. If a graphics or resizing issue occurs, fully quit Clearly and launch the installed app from PowerShell with the opaque square-corner fallback:
+Normal windows use the same opaque dashboard and 16 CSS pixel outer corner radius as the Linux build, with an opaque Windows native window region rather than a transparent BrowserWindow. Maximized and fullscreen windows use square corners. This preserves normal fullscreen and resizing support; the shape API is experimental and corner edges can be pixel-aligned instead of exactly matching anti-aliased Linux corners. If a graphics or resizing issue occurs, fully quit Clearly and launch the installed app from PowerShell with the opaque square-corner fallback:
 
 ```powershell
 $env:CLEARLY_SQUARE_CORNERS = '1'

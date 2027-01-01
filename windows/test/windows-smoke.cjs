@@ -2,6 +2,7 @@
 const {app}=require('electron');
 const assert=require('node:assert/strict');
 const fs=require('node:fs'),os=require('node:os'),path=require('node:path');
+const {execFileSync}=require('node:child_process');
 const profile=fs.mkdtempSync(path.join(os.tmpdir(),'clearly-smoke-'));
 app.setPath('userData',profile);
 app.disableHardwareAcceleration();
@@ -18,6 +19,31 @@ const delay=ms=>new Promise(r=>setTimeout(r,ms));
 async function until(fn, description){
   for(let i=0;i<40;i++){if(await fn())return;await delay(100)}
   throw Error('Timed out waiting for '+description);
+}
+// Query only the test app's native HWND, not the rest of the desktop.
+function checkNativeRegion(win){
+  const handle=win.getNativeWindowHandle().readBigUInt64LE().toString();
+  const script=[
+    "Add-Type -TypeDefinition @'",
+    'using System; using System.Runtime.InteropServices;',
+    'public static class ClearlyRegion {',
+    '[DllImport("user32.dll")] public static extern int GetWindowRgn(IntPtr hwnd, IntPtr region);',
+    '[DllImport("gdi32.dll")] public static extern IntPtr CreateRectRgn(int l,int t,int r,int b);',
+    '[DllImport("gdi32.dll")] public static extern bool PtInRegion(IntPtr r,int x,int y);',
+    '[DllImport("gdi32.dll")] public static extern bool DeleteObject(IntPtr o);',
+    '}',
+    "'@",
+    '$region = [ClearlyRegion]::CreateRectRgn(0,0,0,0)',
+    'try {',
+    '$kind = [ClearlyRegion]::GetWindowRgn([IntPtr]([long]'+handle+'),$region)',
+    'if ($kind -eq 0) { throw "Native region missing" }',
+    'if ([ClearlyRegion]::PtInRegion($region,0,0)) { throw "Outer corner not clipped" }',
+    'if (-not [ClearlyRegion]::PtInRegion($region,100,100)) { throw "Window interior clipped" }',
+    'Write-Output "Native rounded region verified"',
+    '} finally { [void][ClearlyRegion]::DeleteObject($region) }'
+  ].join('\n');
+  const result=execFileSync('powershell.exe',['-NoProfile','-NonInteractive','-Command',script],{encoding:'utf8',timeout:12000});
+  assert.match(result,/Native rounded region verified/);
 }
 app.on('browser-window-created',(_event,win)=>{
   win.webContents.on('render-process-gone',(_e,d)=>finish(Error('Renderer crashed: '+d.reason)));
@@ -60,6 +86,7 @@ app.on('browser-window-created',(_event,win)=>{
       assert.equal(result.background,'rgb(16, 16, 16)');
       assert.equal(result.body,'rgba(0, 0, 0, 0)');
       assert.equal(result.radius,'16px');
+      checkNativeRegion(win);
       assert.equal(result.notes.length,1);
       assert.equal(result.notes[0].title,'CI note');
       const action=a=>win.webContents.executeJavaScript('window.clearly.window('+JSON.stringify(a)+')');
@@ -80,6 +107,7 @@ app.on('browser-window-created',(_event,win)=>{
       await action('exit-fullscreen');
       await until(()=>!win.isFullScreen(),'exit fullscreen');
       await until(async()=>await radius()==='16px','rounded normal corners after fullscreen');
+      checkNativeRegion(win);
 
       clearTimeout(timeout);finish();
     }catch(e){clearTimeout(timeout);finish(e);}
