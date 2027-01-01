@@ -1,1 +1,1 @@
-{"name":"clearly","productName":"Clearly","version":"0.2.0","private":true,"description":"Translucent Linux study dashboard","main":"src/main.cjs","scripts":{"start":"electron .","test":"node --test test/*.test.cjs"}}
+{"name":"clearly","productName":"Clearly","version":"0.3.0","private":true,"description":"Monochrome Linux study workspace","main":"src/main.cjs","scripts":{"start":"electron .","test":"node --test test/*.test.cjs"}}

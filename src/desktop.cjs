@@ -10,6 +10,12 @@ function desktopSession(env=process.env, ozone=''){
   return {niri:niri&&wayland,wayland};
 }
 
+// Electron 40 needs an alpha-enabled native surface to clip frameless corners.
+function windowSurface(env=process.env){
+  const squareCorners=env.CLEARLY_SQUARE_CORNERS==='1';
+  return {squareCorners,transparent:!squareCorners,backgroundColor:squareCorners?'#101010':'#00000000'};
+}
+
 function initialWindow(workArea){
   const width=Math.min(1360,Math.max(360,workArea.width-48));
   const height=Math.min(940,Math.max(400,workArea.height-48));
@@ -31,4 +37,4 @@ async function toggleNiriFloating(execFile, pid=process.pid){
   const id=ownNiriWindow(JSON.parse(stdout),pid);
   await execFile('niri',['msg','action','toggle-window-floating','--id',String(id)],options);
 }
-module.exports={desktopSession,initialWindow,ownNiriWindow,toggleNiriFloating};
+module.exports={desktopSession,windowSurface,initialWindow,ownNiriWindow,toggleNiriFloating};

@@ -1,6 +1,6 @@
 [Desktop Entry]
 Name=Clearly
-Comment=Focus timer, tasks and music
+Comment=Focus timer, Todoist tasks, calendar and notes
 Exec=/usr/bin/clearly
 Icon=clearly
 Terminal=false

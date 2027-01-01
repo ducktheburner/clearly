@@ -11,7 +11,7 @@ if ! command -v makepkg >/dev/null 2>&1; then
   exit 1
 fi
 source_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)"
-for file in PKGBUILD clearly-0.2.0.tar.gz; do
+for file in PKGBUILD clearly-0.3.0.tar.gz; do
   if [[ ! -r "$source_dir/$file" ]]; then
     printf 'Cannot read %s. Extract the archive as your normal user first.\n' "$source_dir/$file" >&2
     exit 1
@@ -24,7 +24,7 @@ umask 077
 build_dir="$(mktemp -d "${TMPDIR:-/tmp}/clearly-build.XXXXXXXX" 2>/dev/null)" || build_dir="$(mktemp -d /tmp/clearly-build.XXXXXXXX)"
 printf 'Building in a writable temporary directory: %s\n' "$build_dir"
 install -m 600 "$source_dir/PKGBUILD" "$build_dir/PKGBUILD"
-install -m 600 "$source_dir/clearly-0.2.0.tar.gz" "$build_dir/clearly-0.2.0.tar.gz"
+install -m 600 "$source_dir/clearly-0.3.0.tar.gz" "$build_dir/clearly-0.3.0.tar.gz"
 mkdir -m 700 "$build_dir/work" "$build_dir/packages" "$build_dir/sources" "$build_dir/source-packages" "$build_dir/logs"
 
 # Official makepkg environment overrides avoid stale/unwritable custom destinations.

@@ -1,6 +1,6 @@
 const {test}=require('node:test');
 const assert=require('node:assert/strict');
-const {desktopSession,initialWindow,ownNiriWindow,toggleNiriFloating}=require('../src/desktop.cjs');
+const {desktopSession,windowSurface,initialWindow,ownNiriWindow,toggleNiriFloating}=require('../src/desktop.cjs');
 test('Niri Wayland detection and explicit XWayland fallback',()=>{
   assert.deepEqual(desktopSession({NIRI_SOCKET:'/tmp/niri.sock'}),{niri:true,wayland:true});
   assert.equal(desktopSession({XDG_CURRENT_DESKTOP:'niri:GNOME'}).niri,true);
@@ -9,6 +9,10 @@ test('Niri Wayland detection and explicit XWayland fallback',()=>{
   assert.deepEqual(desktopSession({XDG_CURRENT_DESKTOP:'KDE',WAYLAND_DISPLAY:'wayland-0'}),{niri:false,wayland:true});
   assert.deepEqual(desktopSession({XDG_CURRENT_DESKTOP:'Hyprland',WAYLAND_DISPLAY:'wayland-0'}),{niri:false,wayland:true});
   assert.deepEqual(desktopSession({XDG_SESSION_TYPE:'x11'}),{niri:false,wayland:false});
+});
+test('alpha surface for rounded corners and opaque compositor fallback',()=>{
+  assert.deepEqual(windowSurface({}),{squareCorners:false,transparent:true,backgroundColor:'#00000000'});
+  assert.deepEqual(windowSurface({CLEARLY_SQUARE_CORNERS:'1'}),{squareCorners:true,transparent:false,backgroundColor:'#101010'});
 });
 test('adaptive Niri dimensions',()=>{
   assert.deepEqual(initialWindow({width:1920,height:1080}),{width:1360,height:940,minWidth:360,minHeight:400});

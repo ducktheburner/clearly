@@ -1,33 +1,122 @@
-const {app,BrowserWindow,ipcMain,safeStorage,shell,clipboard,Notification,screen}=require('electron');
+'use strict';
+const {app,BrowserWindow,ipcMain,safeStorage,shell,Notification,screen,Tray,Menu}=require('electron');
 const fs=require('node:fs'),path=require('node:path'),{execFile}=require('node:child_process'),{promisify}=require('node:util');
-const {day,request,pages}=require('./core.cjs'); const {DiscordRPC,activityFor,validId}=require('./discord.cjs'); const rpc=new DiscordRPC(); let rpcQueue=Promise.resolve(); let shuttingDown=false; const exec=promisify(execFile);
-app.setName('Clearly'); app.setDesktopName('clearly.desktop');
-const {desktopSession,initialWindow,toggleNiriFloating}=require('./desktop.cjs');
+const {day,pages}=require('./core.cjs');
+const {defaultConfig,migrateConfig,dashboard,zoom}=require('./preferences.cjs');
+const {OfflineStore}=require('./offline.cjs');
+const {Notes,writeJson}=require('./local.cjs');
+const {desktopSession,windowSurface,initialWindow,toggleNiriFloating}=require('./desktop.cjs');
+const exec=promisify(execFile);
+app.setName('Clearly');app.setDesktopName('clearly.desktop');
 const desktop=desktopSession(process.env,app.commandLine.getSwitchValue('ozone-platform'));
-let win,sessionToken='',config={name:'USER',schema:2,discordEnabled:false,discordId:'',discordAsset:'',project:'',opacity:78,top:false,focusSeconds:{},dailyDone:{}};
+const surface=windowSurface();
+let win,tray,sessionToken='',config=defaultConfig(),offline,notes,offlineError,notesError,quitting=false,focusMode=false,serial=Promise.resolve();
 const file=()=>path.join(app.getPath('userData'),'settings.json');
-function save(){fs.mkdirSync(path.dirname(file()),{recursive:true,mode:0o700});const temp=file()+'.tmp';fs.writeFileSync(temp,JSON.stringify(config),{mode:0o600});fs.renameSync(temp,file());}
-function token(){if(sessionToken)return sessionToken;if(config.token && safeStorage.isEncryptionAvailable()&&safeStorage.getSelectedStorageBackend()!=='basic_text'){try{return safeStorage.decryptString(Buffer.from(config.token,'base64'));}catch{}}return '';}
-function prefs(){const {token:_,...rest}=config;return {...rest,connected:!!token(),desktop};}
-function register(name,fn){ipcMain.handle(name,async(e,...args)=>{if(e.sender!==win?.webContents || e.senderFrame!==e.sender.mainFrame)throw Error('Invalid sender');return fn(...args);});}
-function need(){const t=token();if(!t)throw Error('Connect Todoist in Settings first.');return t;}
-const pctl=async(...args)=>(await exec('playerctl',['--player=spotify',...args],{timeout:2500,maxBuffer:65536})).stdout.trim();
-app.whenReady().then(()=>{try{const old=JSON.parse(fs.readFileSync(file(),'utf8'));config={...config,...old};if(old.schema!==2){config.name='USER';config.schema=2;save();}}catch{};
-const size=desktop.niri?initialWindow(screen.getPrimaryDisplay().workAreaSize):{width:1360,height:940,minWidth:650,minHeight:560};
-win=new BrowserWindow({...size,frame:false,transparent:true,backgroundColor:'#00000000',resizable:true,title:'Clearly',icon:path.join(__dirname,'clearly.png'),alwaysOnTop:!desktop.niri&&!!config.top,webPreferences:{preload:path.join(__dirname,'preload.cjs'),contextIsolation:true,nodeIntegration:false,sandbox:true}});
-win.webContents.setWindowOpenHandler(()=>({action:'deny'}));win.webContents.on('will-navigate',e=>e.preventDefault());
-register('prefs',()=>prefs());register('settings',v=>{if(typeof v.name==='string')config.name=v.name.trim().slice(0,50)||'USER';if(typeof v.discordId==='string'){const id=v.discordId.trim();if(id&&!validId(id))throw Error('Enter a valid Discord Application ID');config.discordId=id;}if(typeof v.discordAsset==='string'){const asset=v.discordAsset.trim();if(asset&&!/^[a-z0-9_-]{1,64}$/.test(asset))throw Error('Invalid Discord asset key');config.discordAsset=asset;}if(typeof v.discordEnabled==='boolean')config.discordEnabled=v.discordEnabled;if(typeof v.project==='string')config.project=v.project;if(Number.isFinite(v.opacity))config.opacity=Math.min(100,Math.max(35,v.opacity));if(typeof v.top==='boolean'&&!desktop.niri){config.top=v.top;win.setAlwaysOnTop(v.top);}save();return prefs();});
-register('connect',async raw=>{const t=String(raw).trim();if(!t||t.length>512)throw Error('Enter a valid token.');const projects=await pages(t,'projects');sessionToken=t;delete config.token;const secure=safeStorage.isEncryptionAvailable()&&safeStorage.getSelectedStorageBackend()!=='basic_text';if(secure)config.token=safeStorage.encryptString(t).toString('base64');save();return {projects,prefs:prefs(),secure};});
-register('disconnect',()=>{sessionToken='';delete config.token;config.project='';config.dailyDone={};save();return prefs();});
-register('sync',async()=>{const t=need();const today=day();const start=new Date();start.setHours(0,0,0,0);const end=new Date(start);end.setDate(end.getDate()+1);const query=new URLSearchParams({since:start.toISOString(),until:end.toISOString()});const [projects,sections,tasks,completed]=await Promise.all([pages(t,'projects'),pages(t,'sections'),pages(t,'tasks'),pages(t,'tasks/completed/by_completion_date?'+query).catch(()=>null)]);return {projects,sections,tasks,completed,localDone:config.dailyDone[today]||[]};});
-register('task',async({action,id,content,due,project})=>{const t=need();const key=encodeURIComponent(String(id||''));if(action==='add'){const b={content:String(content).trim().slice(0,500)};if(!b.content)throw Error('Task cannot be empty');if(due)b.due_date=due;if(project)b.project_id=project;return request(t,'tasks','POST',b);}if(action==='close'||action==='reopen'){await request(t,`tasks/${key}/${action}`,'POST');const today=day();const old=config.dailyDone[today]||[];config.dailyDone[today]=action==='close'?[...new Set([...old,String(id)])]:old.filter(x=>x!==String(id));save();return true;}if(action==='reschedule'){if(!/^\d{4}-\d{2}-\d{2}$/.test(due))throw Error('Select a date.');return request(t,`tasks/${key}`,'POST',{due_date:due});}throw Error('Unknown task action');});
-register('music',async()=>{try{const [metadata,status,position,volume]=await Promise.all([pctl('metadata','--format','{{title}}\n{{artist}}\n{{mpris:length}}'),pctl('status'),pctl('position').catch(()=>''),pctl('volume').catch(()=> '')]);const [title,artist,length]=metadata.split('\n');return {available:true,title,artist,length:Number(length)/1e6||0,status,position:Number(position)||0,volume:volume===''?null:Number(volume)};}catch{return {available:false};}});
-register('music-control',async(action,value)=>{if(['play-pause','next','previous'].includes(action))return pctl(action);if(action==='position'||action==='volume'){const n=Number(value);if(!Number.isFinite(n)||n<0||n>(action==='volume'?1:86400))throw Error('Invalid value');return pctl(action,String(n));}throw Error('Invalid media control');});
-register('log-focus',seconds=>{const n=Math.min(14400,Math.max(0,Math.round(Number(seconds)||0)));config.focusSeconds[day()]=(config.focusSeconds[day()]||0)+n;save();return config.focusSeconds[day()];});
-register('notify',message=>{if(Notification.isSupported())new Notification({title:'Clearly',body:String(message).slice(0,120)}).show();});
-register('discord-presence',state=>{const work=async()=>{if(shuttingDown)return {status:'Closing'};try{if(!config.discordEnabled||!validId(config.discordId)){if(rpc.ready)await rpc.set(rpc.id,null).catch(()=>{});rpc.close();return {status:config.discordEnabled?'Application ID required':'Disabled'};}if(rpc.id&&rpc.id!==config.discordId){if(rpc.ready)await rpc.set(rpc.id,null).catch(()=>{});rpc.close();}const activity=activityFor(state,config.discordAsset);if(!activity){if(rpc.ready)await rpc.set(config.discordId,null);return {status:'Ready · start a session'};}await rpc.set(config.discordId,activity);return {status:'Published to Discord'};}catch(e){return {status:e.message};}};rpcQueue=rpcQueue.then(work,work);return rpcQueue;});
-register('copy',text=>clipboard.writeText(String(text).slice(0,256)));register('open',key=>{const urls={discord:'https://discord.com/channels/@me',discordDeveloper:'https://discord.com/developers/applications',todoist:'https://app.todoist.com/app',spotify:'https://open.spotify.com/',token:'https://app.todoist.com/app/settings/integrations'};if(urls[key])return shell.openExternal(urls[key]);});
-register('window',async action=>{if(action==='float'){if(!desktop.niri)throw Error('Niri is not active');await toggleNiriFloating(exec);return;}if(action==='min'&&!desktop.niri)win.minimize();if(action==='max'){win.isMaximized()?win.unmaximize():win.maximize();}if(action==='close')win.close();});
-win.loadFile(path.join(__dirname,'index.html'));
-});app.on('window-all-closed',()=>app.quit());
-app.on('before-quit',e=>{if(shuttingDown)return;e.preventDefault();shuttingDown=true;const finish=()=>{rpc.close();app.quit();};const timeout=setTimeout(finish,1800);rpcQueue.then(()=>rpc.ready?rpc.set(rpc.id,null):null).catch(()=>{}).finally(()=>{clearTimeout(timeout);finish();});});
+function save(){writeJson(file(),config)}
+function secure(){return safeStorage.isEncryptionAvailable()&&safeStorage.getSelectedStorageBackend()!=='basic_text'}
+function token(){if(sessionToken)return sessionToken;if(config.token&&secure()){try{return safeStorage.decryptString(Buffer.from(config.token,'base64'))}catch{}}return ''}
+function prefs(){const {token:_,...rest}=config;return {...rest,connected:!!token(),cached:!!offline?.hasAccount(),pending:offline?.count()||0,trayAvailable:!!tray,desktop}}
+function register(name,fn){ipcMain.handle(name,async(e,...args)=>{if(e.sender!==win?.webContents||e.senderFrame!==e.sender.mainFrame)throw Error('Invalid sender');return fn(...args)})}
+function exclusive(fn){const result=serial.then(fn);serial=result.catch(()=>{});return result}
+function store(){if(!offline)throw Error(offlineError||'Offline data unavailable');return offline}
+function noteStore(){if(!notes)throw Error(notesError||'Notes unavailable');return notes}
+function showWindow(){if(!win||win.isDestroyed())return;if(win.isMinimized())win.restore();win.show();win.focus()}
+function send(name,value){if(win&&!win.isDestroyed())win.webContents.send(name,value)}
+function windowState(){return {fullscreen:win.isFullScreen(),maximized:win.isMaximized(),focusMode,zoom:config.zoom,squareCorners:surface.squareCorners}}
+function sendWindowState(){send('window-state',windowState())}
+function setZoom(value){config.zoom=zoom(value);win.webContents.setZoomFactor(config.zoom/100);save();sendWindowState()}
+function exitFullscreen(){focusMode=false;if(win.isFullScreen())win.setFullScreen(false);sendWindowState()}
+function toggleFullscreen(){if(win.isFullScreen()||focusMode)exitFullscreen();else{win.setFullScreen(true);sendWindowState()}}
+function enterFocus(){showWindow();focusMode=true;win.setFullScreen(true);sendWindowState()}
+function refreshTray(){
+  if(!config.trayEnabled){if(tray){tray.destroy();tray=null}return}
+  if(tray)return;
+  try{
+    tray=new Tray(path.join(__dirname,'clearly.png'));tray.setToolTip('Clearly');
+    tray.setContextMenu(Menu.buildFromTemplate([
+      {label:'Open Clearly',click:showWindow},
+      {label:'Start / pause timer',click:()=>send('tray-command','timer')},
+      {label:'Full-screen focus',click:enterFocus},
+      {type:'separator'},{label:'Quit Clearly',click:()=>{quitting=true;app.quit()}}
+    ]));tray.on('click',showWindow);
+  }catch{try{tray?.destroy()}catch{}tray=null}
+}
+function confirmed(q){
+  if(q.type==='item_close'||q.type==='item_uncomplete'){
+    const today=day(),old=config.dailyDone[today]||[];
+    config.dailyDone[today]=q.type==='item_close'?[...new Set([...old,q.args.id])]:old.filter(id=>id!==q.args.id);save();
+  }
+}
+if(!app.requestSingleInstanceLock()){app.quit()}
+else{
+app.on('second-instance',showWindow);app.on('before-quit',()=>{quitting=true});app.on('window-all-closed',()=>app.quit());
+app.whenReady().then(()=>{
+  try{const old=JSON.parse(fs.readFileSync(file(),'utf8'));config=migrateConfig(old);if(JSON.stringify(config)!==JSON.stringify(old))save()}catch{}
+  try{offline=new OfflineStore(path.join(app.getPath('userData'),'offline.json'));if(token())offline.bind(token())}catch(e){offline=undefined;offlineError=e.message}
+  try{notes=new Notes(path.join(app.getPath('userData'),'notes.json'))}catch(e){notesError=e.message}
+  const size=desktop.niri?initialWindow(screen.getPrimaryDisplay().workAreaSize):{...initialWindow(screen.getPrimaryDisplay().workAreaSize),minWidth:360,minHeight:400};
+  win=new BrowserWindow({...size,frame:false,transparent:surface.transparent,backgroundColor:surface.backgroundColor,fullscreenable:true,resizable:true,title:'Clearly',icon:path.join(__dirname,'clearly.png'),alwaysOnTop:!desktop.niri&&!!config.top,webPreferences:{preload:path.join(__dirname,'preload.cjs'),contextIsolation:true,nodeIntegration:false,sandbox:true,backgroundThrottling:false}});
+  win.webContents.setWindowOpenHandler(()=>({action:'deny'}));win.webContents.on('will-navigate',e=>e.preventDefault());
+  win.webContents.on('did-finish-load',()=>win.webContents.setZoomFactor(config.zoom/100));
+  refreshTray();
+  win.on('close',event=>{if(!quitting&&config.closeToTray&&tray){event.preventDefault();exitFullscreen();win.hide()}});
+  register('prefs',()=>prefs());
+  register('settings',v=>{
+    if(typeof v.name==='string')config.name=v.name.trim().slice(0,50)||'USER';
+    if(typeof v.project==='string'&&v.project.length<=128)config.project=v.project;
+    if(typeof v.top==='boolean'&&!desktop.niri){config.top=v.top;win.setAlwaysOnTop(v.top)}
+    if(v.dashboard)config.dashboard=dashboard(v.dashboard);
+    if(Object.hasOwn(v,'zoom'))setZoom(v.zoom);
+    if(typeof v.trayEnabled==='boolean')config.trayEnabled=v.trayEnabled;
+    if(typeof v.closeToTray==='boolean')config.closeToTray=v.closeToTray;
+    if(!config.trayEnabled)config.closeToTray=false;
+    refreshTray();save();return prefs();
+  });
+  register('connect',raw=>exclusive(async()=>{
+    const t=String(raw).trim();if(!t||t.length>512)throw Error('Enter a valid token.');
+    const projects=await pages(t,'projects');store().bind(t);sessionToken=t;
+    delete config.token;const encrypted=secure();if(encrypted)config.token=safeStorage.encryptString(t).toString('base64');
+    if(config.project&&!projects.some(p=>String(p.id)===config.project))config.project='';
+    save();return {projects,prefs:prefs(),secure:encrypted};
+  }));
+  register('disconnect',discard=>exclusive(()=>{
+    if(store().count()&&!discard)throw Error('Review or explicitly discard pending changes before disconnecting.');
+    store().clear();sessionToken='';delete config.token;config.project='';config.dailyDone={};save();return prefs();
+  }));
+  const view=r=>({...r,localDone:config.dailyDone[day()]||[]});
+  register('cached',()=>exclusive(()=>view(store().view('cached'))));
+  register('sync',()=>exclusive(async()=>view(await store().sync(token(),confirmed))));
+  register('task',payload=>exclusive(()=>store().task(payload)));
+  register('reschedule',({ids,date})=>exclusive(()=>store().reschedule(ids,date)));
+  register('dismiss-change',uuid=>exclusive(()=>{store().dismiss(uuid);return view(store().view('cached'))}));
+  register('notes-list',()=>noteStore().list());
+  register('note-save',value=>noteStore().save(value));
+  register('note-delete',id=>noteStore().remove(String(id)));
+  register('log-focus',seconds=>{const n=Math.min(14400,Math.max(0,Math.round(Number(seconds)||0)));config.focusSeconds[day()]=(config.focusSeconds[day()]||0)+n;save();return config.focusSeconds[day()]});
+  register('notify',message=>{if(Notification.isSupported())new Notification({title:'Clearly',body:String(message).slice(0,120)}).show()});
+  register('timer-status',value=>{if(tray&&value&&typeof value.label==='string')tray.setToolTip('Clearly · '+value.label.slice(0,40))});
+  register('open',key=>{const urls={todoist:'https://app.todoist.com/app',token:'https://app.todoist.com/app/settings/integrations'};if(Object.hasOwn(urls,key))return shell.openExternal(urls[key])});
+  for(const event of ['maximize','unmaximize','enter-full-screen','leave-full-screen'])win.on(event,()=>{if(event==='leave-full-screen')focusMode=false;sendWindowState()});
+  win.webContents.on('before-input-event',(event,input)=>{
+    if(input.type!=='keyDown'||input.isAutoRepeat)return;
+    if(input.key==='F11'){event.preventDefault();toggleFullscreen()}
+    if(input.control&&!input.alt&&!input.meta&&['0','=','+','-','_'].includes(input.key)){
+      event.preventDefault();const sizes=[75,85,90,100,110,125,150],i=sizes.indexOf(config.zoom);
+      setZoom(input.key==='0'?100:sizes[Math.max(0,Math.min(sizes.length-1,i+(['-','_'].includes(input.key)?-1:1)))]);
+    }
+  });
+  register('window',async action=>{
+    if(action==='state')return windowState();
+    if(action==='fullscreen')toggleFullscreen();
+    else if(action==='focus')enterFocus();
+    else if(action==='exit-fullscreen')exitFullscreen();
+    else if(action==='float'){if(!desktop.niri)throw Error('Niri is not active');await toggleNiriFloating(exec)}
+    else if(action==='min'&&!desktop.niri)win.minimize();
+    else if(action==='max'){if(win.isFullScreen())exitFullscreen();else win.isMaximized()?win.unmaximize():win.maximize()}
+    else if(action==='hide'){if(!tray)throw Error('Enable the system tray in Settings first.');exitFullscreen();win.hide()}
+    else if(action==='close'){win.close();return}
+    return windowState();
+  });
+  win.loadFile(path.join(__dirname,'index.html'));
+});
+}

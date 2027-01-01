@@ -1,0 +1,80 @@
+name: Publish Clearly cross-platform alpha releases
+on:
+  push:
+    branches: [release-v0.3.0-3-publish]
+    paths: ['.github/workflows/publish-v0.3.0-3.yml']
+permissions:
+  contents: write
+  actions: read
+concurrency:
+  group: clearly-publish-v0.3.0-3
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Fetch and verify the three tested release artifacts
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          mkdir -p staging/windows staging/android
+          gh run download 53179746340 --name Clearly-0.3.0-3-Windows-x64 --dir staging/windows
+          gh run download 53181534968 --name Clearly-Android-0.2.0-alpha --dir staging/android
+          cp downloads/Clearly-0.3.0-3-Arch.zip staging/
+          cp staging/windows/Clearly-0.3.0-3-Windows-x64-Setup.exe staging/
+          cp staging/android/Clearly-Android-0.2.0-alpha.apk staging/
+          cd staging
+          cat > EXPECTED.sha256 <<'HASHES'
+          d11395b7bab6fa871df7d5c8447255e0582b9fb991a78e82f7f8f017497b80d8  Clearly-0.3.0-3-Arch.zip
+          6f6f69d72d98af10f0b712c2f04bf9d5fecfb7a6c8994c06bee915479732a883  Clearly-0.3.0-3-Windows-x64-Setup.exe
+          10db5ecf96addaead97747d1c6adcae877a366c06b19b708adbb588a682fe336  Clearly-Android-0.2.0-alpha.apk
+          HASHES
+          sha256sum -c EXPECTED.sha256
+          unzip -t Clearly-0.3.0-3-Arch.zip
+          unzip -t Clearly-Android-0.2.0-alpha.apk
+          sha256sum Clearly-0.3.0-3-Arch.zip > Clearly-0.3.0-3-Arch-SHA256SUMS.txt
+          sha256sum Clearly-0.3.0-3-Windows-x64-Setup.exe > Clearly-0.3.0-3-Windows-x64-SHA256SUMS.txt
+          sha256sum Clearly-Android-0.2.0-alpha.apk > Clearly-Android-0.2.0-alpha-SHA256SUMS.txt
+      - name: Create three draft prereleases, validate assets, then publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          tags=(v0.3.0-3 windows-v0.3.0-3 android-v0.2.0-alpha)
+          # Refuse to overwrite old releases or existing tags.
+          for tag in "${tags[@]}"; do
+            if gh release view "$tag" >/dev/null 2>&1; then
+              echo "Release already exists: $tag" >&2
+              exit 1
+            fi
+            if gh api "repos/$GH_REPO/git/ref/tags/$tag" >/dev/null 2>&1; then
+              echo "Tag already exists: $tag" >&2
+              exit 1
+            fi
+          done
+          gh release create v0.3.0-3 staging/Clearly-0.3.0-3-Arch.zip staging/Clearly-0.3.0-3-Arch-SHA256SUMS.txt --draft --prerelease --target "$GITHUB_SHA" --title "Clearly Alpha v3 — Linux Update" --notes-file release-notes/linux.md
+          gh release create windows-v0.3.0-3 staging/Clearly-0.3.0-3-Windows-x64-Setup.exe staging/Clearly-0.3.0-3-Windows-x64-SHA256SUMS.txt --draft --prerelease --target 492f1e95d345990dfbf7c795fa6ec28209d189a3 --title "Clearly for Windows — Alpha v3" --notes-file release-notes/windows.md
+          gh release create android-v0.2.0-alpha staging/Clearly-Android-0.2.0-alpha.apk staging/Clearly-Android-0.2.0-alpha-SHA256SUMS.txt --draft --prerelease --target f9da74aaa20966c1498083d45c264cc067175d90 --title "Clearly for Android — Alpha v2" --notes-file release-notes/android.md
+          verify_asset() {
+            local tag="$1" file="$2" name bytes
+            name="$(basename "$file")"
+            bytes="$(stat -c%s "$file")"
+            gh release view "$tag" --json assets,isDraft,isPrerelease | jq -e --arg name "$name" --argjson size "$bytes" '.isDraft and .isPrerelease and any(.assets[]; .name==$name and .size==$size)' >/dev/null
+          }
+          verify_asset v0.3.0-3 staging/Clearly-0.3.0-3-Arch.zip
+          verify_asset v0.3.0-3 staging/Clearly-0.3.0-3-Arch-SHA256SUMS.txt
+          verify_asset windows-v0.3.0-3 staging/Clearly-0.3.0-3-Windows-x64-Setup.exe
+          verify_asset windows-v0.3.0-3 staging/Clearly-0.3.0-3-Windows-x64-SHA256SUMS.txt
+          verify_asset android-v0.2.0-alpha staging/Clearly-Android-0.2.0-alpha.apk
+          verify_asset android-v0.2.0-alpha staging/Clearly-Android-0.2.0-alpha-SHA256SUMS.txt
+          for tag in "${tags[@]}"; do
+            gh release edit "$tag" --draft=false --prerelease
+            gh release view "$tag" --json url,isDraft,isPrerelease,assets
+          done

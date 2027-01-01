@@ -1,10 +1,130 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none';"><title>Clearly</title><link rel="stylesheet" href="style.css"></head><body><main class="window">
-<header><div><h1><img class="app-logo" src="clearly.png" alt="">Clearly</h1><div class="sub">Study dashboard <span class="dot">·</span> <span class="brand todo">✓</span> <span id="connection">Not connected</span></div></div><div class="header-right"><span id="clock"></span><button id="settingsBtn">Settings</button><button id="floatWindow" data-window="float" hidden title="Toggle floating or tiled layout" aria-label="Toggle floating or tiled layout">Float / Tile</button><button data-window="min" aria-label="Minimize">−</button><button data-window="max" aria-label="Maximize">□</button><button data-window="close" aria-label="Close">×</button></div></header>
-<div class="dashboard"><section class="left"><div class="greeting"><h2 id="greeting">Good evening, <em>USER</em></h2><p>One focused session at a time.</p></div><section class="panel focus"><div class="eyebrow">Focus task</div><h2 id="focusTitle">Choose a task</h2><p class="muted" id="focusSub">Select a task to begin</p><div class="timer" id="timerRing"><div class="timer-inner"><strong id="timerText">50:00</strong><div class="muted" id="phaseText">Focus session</div><button class="primary" id="start">Start focus</button><button class="quiet" id="reset">Reset</button></div></div><div class="modes"><button data-mode="pomo" class="selected">Pomodoro<small>50 / 10</small></button><button data-mode="deep">Deep focus<small>90 / 15</small></button><button data-mode="custom">Custom<small>Set duration</small></button></div></section>
-<section class="panel discord"><div class="panel-head"><h3><span class="brand discord-logo" aria-hidden="true">♟</span> Studying</h3><button id="openDiscord">Open Discord ↗</button></div><div class="presence"><div><b>Clearly</b><div id="presenceText">Ready to study</div><div class="muted" id="presenceTask">Choose a focus task</div><span class="green" id="elapsed">00:00 elapsed</span></div></div><small class="muted" id="discordNote" role="status">Disabled · configure in Settings</small></section></section>
-<section class="right"><section class="panel tasks"><div class="panel-head"><h3>Today's tasks</h3><div><button id="sync">Sync</button><button id="add" title="Add task">+ Add</button></div></div><div id="scope" class="muted small"></div><div id="taskList" class="task-list"></div><div id="syncNote" class="muted small" role="status"></div></section><section class="panel upcoming"><div class="panel-head"><h3>Upcoming</h3><button id="viewAll">View all →</button></div><div id="upcomingList" class="task-list"></div></section><section class="panel completion"><div class="panel-head"><h3>Completion</h3><span class="muted">Today</span></div><div class="progress-wrap"><div id="progressRing" class="progress-ring"><strong id="percent">0%</strong></div><div class="progress-info"><b>Daily progress</b><p class="muted" id="doneText">0 of 0 tasks completed</p><progress id="progressBar" max="100" value="0"></progress><small id="focusLogged" class="muted">0 min focused today</small></div></div></section></section></div>
-<footer class="panel player"><span class="brand spotify-logo">≋</span><div class="track"><b id="song">Spotify</b><small id="artist">Open Spotify desktop to connect</small></div><button id="openSpotify" title="Open Spotify">↗</button><div class="controls"><button data-music="previous" aria-label="Previous track">⏮</button><button data-music="play-pause" id="play" aria-label="Play or pause">▶</button><button data-music="next" aria-label="Next track">⏭</button></div><div class="seek"><span id="position">0:00</span><input id="seek" aria-label="Track position" type="range" min="0" max="1" value="0" disabled><span id="duration">0:00</span></div><span class="muted volume-label">Vol</span><input id="volume" aria-label="Volume" type="range" min="0" max="1" step="0.01" value="0.5" disabled></footer><div id="toast" role="status"></div></main>
-<dialog id="settingsDialog"><form method="dialog"><div class="panel-head"><h2>Settings</h2><button value="cancel">Close</button></div></form><label>Name<input id="name" maxlength="50"></label><label>Window tint <span id="opacityLabel"></span><input id="opacity" type="range" min="35" max="100"></label><label class="check" id="topSetting"><input type="checkbox" id="top"> Always on top (compositor dependent)</label><p class="muted small" id="niriNote" hidden>Niri manages floating windows. Use Float / Tile in the title bar to switch layouts.</p><hr><h3>Todoist connection</h3><p class="muted small">Your API token stays on this device. Do not share it in chat.</p><button id="tokenLink">Get API token ↗</button><label>API token<input type="password" id="token" autocomplete="off" placeholder="Paste token here"></label><div class="inline"><button id="connect" class="primary">Connect</button><button id="disconnect">Disconnect</button></div><label>Project<select id="project"><option value="">All projects</option></select></label><p id="settingsNote" class="muted small" role="status"></p><hr><h3>Discord Rich Presence</h3><label class="check"><input type="checkbox" id="discordEnabled"> Share current study activity on Discord</label><p class="muted small">Optional. Your subject, task title and session timer can be visible to friends. Discord may label this Playing Clearly. No Discord account token needed.</p><button id="discordDeveloper">Discord Developer Portal ↗</button><label>Application ID<input id="discordId" inputmode="numeric" autocomplete="off" placeholder="Application ID"></label><label>Rich Presence image key (optional)<input id="discordAsset" placeholder="clearly" autocomplete="off"></label><button id="saveSettings" class="primary">Save settings</button></dialog>
-<dialog id="taskDialog"><form method="dialog"><div class="panel-head"><h2 id="taskDialogTitle">Add task</h2><button value="cancel">Close</button></div></form><label id="contentLabel">Task<input id="content" maxlength="500"></label><label>Due date<input type="date" id="due"></label><button class="primary" id="saveTask">Save task</button></dialog>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none';">
+  <title>Clearly</title><link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="window">
+  <header>
+    <div class="identity">
+      <div class="brand-heading"><img class="app-logo" src="clearly.png" alt=""><h1>Clearly</h1></div>
+      <div class="sub">Study dashboard <span class="dot">·</span> <span class="brand todo">✓</span> <span id="connection">Not connected</span></div>
+    </div>
+    <div class="header-right">
+      <span id="clock"></span>
+      <button class="header-button" id="settingsBtn">Settings</button>
+      <button class="header-button" id="floatWindow" data-window="float" hidden title="Toggle floating or tiled layout" aria-label="Toggle floating or tiled layout">Float / Tile</button>
+      <div class="window-group fullscreen-group">
+        <button class="window-button" id="fullscreenBtn" data-window="fullscreen" title="Full screen (F11)" aria-label="Full screen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/></svg></button>
+      </div>
+      <div class="window-group">
+        <button class="window-button" data-window="min" title="Minimize" aria-label="Minimize"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button>
+        <button class="window-button" id="maximizeBtn" data-window="max" title="Maximize" aria-label="Maximize"><svg class="maximize-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="5" width="14" height="14"/></svg><svg class="restore-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5h10v10M5 9h10v10H5z"/></svg></button>
+        <button class="window-button close-button" data-window="close" title="Close" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+      </div>
+    </div>
+  </header>
+  <nav class="workspace-bar" aria-label="Workspace">
+    <div class="view-tabs" role="group" aria-label="View"><button data-view="dashboard" class="active" aria-pressed="true">Dashboard</button><button data-view="calendar" aria-pressed="false">Calendar</button><button data-view="notes" aria-pressed="false">Quick notes</button></div>
+    <div class="workspace-actions"><button id="queueButton" hidden title="Review offline changes">Pending changes</button><span id="workspaceStatus" class="muted small" role="status"></span><button id="customizeBtn" title="Customize dashboard">Customize</button><button id="focusModeBtn" title="Distraction-free full screen">Focus mode</button></div>
+  </nav>
+  <div class="content-scroll" id="contentScroll" tabindex="0" aria-label="Study dashboard">
+    <div class="dashboard" id="dashboardView">
+      <section class="left" id="focusColumn">
+        <div class="greeting"><h2 id="greeting">Good evening, <em>USER</em></h2><p>One focused session at a time.</p></div>
+        <section class="panel focus" id="focusPanel" data-panel="focus">
+          <div class="focus-mode-controls"><span>Clearly · Focus mode</span><button id="exitFocus" title="Exit focus mode (Esc)">Exit focus ↗</button></div>
+          <div class="eyebrow">Focus task</div>
+          <div class="focus-description"><h2 id="focusTitle">Choose a task</h2><p class="muted" id="focusSub">Select a task from your list</p></div>
+          <div class="timer" id="timerRing"><div class="timer-inner"><strong id="timerText">50:00</strong><div class="muted" id="phaseText">Focus session</div><button class="primary" id="start">Start focus</button><button class="quiet" id="reset">Reset</button></div></div>
+          <div class="modes"><button data-mode="pomo" class="selected" aria-pressed="true">Pomodoro<small>50 / 10</small></button><button data-mode="deep" aria-pressed="false">Deep focus<small>90 / 15</small></button><button data-mode="custom" aria-pressed="false">Custom<small>Set duration</small></button></div>
+        </section>
+      </section>
+      <section class="right" id="rightColumn">
+        <section class="panel tasks" data-panel="tasks">
+          <div class="panel-head"><h3>Today's tasks</h3><div class="panel-actions"><button id="bulkSchedule" title="Reschedule multiple tasks" hidden>Reschedule</button><button id="sync">Sync</button><button id="add" title="Add task">+ Add</button></div></div>
+          <div id="scope" class="muted small"></div><div id="taskList" class="task-list" tabindex="0" aria-label="Today’s task list"></div><div id="syncNote" class="muted small" role="status"></div>
+        </section>
+        <section class="panel upcoming" data-panel="upcoming"><div class="panel-head"><h3>Upcoming</h3><button id="viewAll">View all →</button></div><div id="upcomingList" class="task-list" tabindex="0" aria-label="Upcoming task list"></div></section>
+        <section class="panel completion" data-panel="completion">
+          <div class="panel-head"><h3>Completion</h3><span class="muted">Today</span></div>
+          <div class="progress-wrap"><div id="progressRing" class="progress-ring"><strong id="percent">0%</strong></div><div class="progress-info"><b>Daily progress</b><p class="muted" id="doneText">0 of 0 tasks completed</p><progress id="progressBar" max="100" value="0"></progress><small id="focusLogged" class="muted">0 min focused today</small></div></div>
+        </section>
+      </section>
+    </div>
+    <section class="calendar-view workspace-view" id="calendarView" hidden>
+      <div class="view-heading"><div><h2>Calendar</h2><p class="muted small">Plan your scheduled Todoist tasks.</p></div><div class="inline"><button id="calendarToday">Today</button><button id="calendarPrev" aria-label="Previous month">‹</button><h3 id="calendarMonth"></h3><button id="calendarNext" aria-label="Next month">›</button></div></div>
+      <div class="calendar-layout"><section class="panel calendar-panel"><div class="calendar-weekdays" aria-hidden="true"><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span></div><div class="calendar-grid" id="calendarGrid" aria-label="Month calendar"></div></section>
+      <section class="panel calendar-day"><div class="panel-head"><h3 id="calendarDayTitle">Selected day</h3><button id="calendarAdd">+ Add task</button></div><div id="calendarTasks" class="task-list" tabindex="0" aria-label="Tasks on selected day"></div><p class="muted small" id="calendarCount"></p></section></div>
+    </section>
+    <section class="notes-view workspace-view" id="notesView" hidden>
+      <div class="view-heading"><div><h2>Quick notes</h2><p class="muted small">Private notes saved on this device.</p></div><button id="newNote" class="primary">+ New note</button></div>
+      <div class="notes-layout"><section class="panel note-sidebar"><div class="panel-head"><h3>Notes</h3></div><div id="notesList" class="notes-list" tabindex="0"></div></section>
+      <section class="panel note-editor"><label class="note-title-label">Title<input id="noteTitle" maxlength="100" placeholder="Untitled note"></label><label class="note-body-label">Note<textarea id="noteBody" maxlength="20000" placeholder="Write a quick note…"></textarea></label><div class="note-footer"><p id="noteStatus" class="muted small" role="status">New note</p><button id="deleteNote" disabled>Delete</button><button class="primary" id="saveNote">Save note</button></div></section></div>
+    </section>
+  </div>
+  <div id="toast" role="status"></div>
+</main>
+<dialog id="settingsDialog">
+  <form method="dialog"><div class="panel-head"><h2>Settings</h2><button value="cancel">Close</button></div></form>
+  <label>Name<input id="name" maxlength="50"></label>
+  <label class="check" id="topSetting"><input type="checkbox" id="top"> Always on top (compositor dependent)</label>
+  <p class="muted small" id="niriNote" hidden>Niri manages floating windows. Use Float / Tile in the title bar to switch layouts.</p>
+  <label>Interface scale<select id="uiScale"><option value="75">75%</option><option value="85">85%</option><option value="90">90%</option><option value="100">100% (default)</option><option value="110">110%</option><option value="125">125%</option><option value="150">150%</option></select></label>
+  <p class="muted small">Ctrl + / − to scale; Ctrl + 0 to reset.</p>
+  <label class="check"><input type="checkbox" id="trayEnabled"> Enable system tray icon</label>
+  <label class="check"><input type="checkbox" id="closeToTray"> Keep running in tray when closed</label>
+  <p class="muted small" id="trayNote">Requires a system tray in your desktop panel. Reopen Clearly from its launcher if the tray is not visible.</p>
+  <hr><h3>Todoist connection</h3><p class="muted small">Your API token stays on this device. Do not share it in chat.</p>
+  <button id="tokenLink">Get API token ↗</button>
+  <label>API token<input type="password" id="token" autocomplete="off" placeholder="Paste token here"></label>
+  <div class="inline"><button id="connect" class="primary">Connect</button><button id="disconnect">Disconnect</button></div>
+  <label>Project<select id="project"><option value="">All projects</option></select></label>
+  <p id="settingsNote" class="muted small" role="status"></p><button id="saveSettings" class="primary">Save settings</button>
+</dialog>
+<dialog id="customizeDialog">
+  <form method="dialog"><div class="panel-head"><h2>Customize dashboard</h2><button value="cancel">Close</button></div></form>
+  <p class="muted small">Choose the cards you want to see. You can still use Focus mode even if the timer card is hidden.</p>
+  <label class="check"><input type="checkbox" id="showFocus"> Focus timer</label>
+  <label class="check"><input type="checkbox" id="showTasks"> Today's tasks</label>
+  <label class="check"><input type="checkbox" id="showUpcoming"> Upcoming tasks</label>
+  <label class="check"><input type="checkbox" id="showCompletion"> Completion</label>
+  <label>Timer position<select id="focusSide"><option value="left">Left</option><option value="right">Right</option></select></label>
+  <div class="inline"><button id="resetDashboard">Reset defaults</button><button id="saveDashboard" class="primary">Save layout</button></div>
+</dialog>
+<dialog id="queueDialog" class="schedule-dialog">
+  <form method="dialog"><div class="panel-head"><h2>Offline changes</h2><button value="cancel">Close</button></div></form>
+  <p class="muted small">Queued changes sync automatically when connected. Attempted changes may already be on Todoist; check them there before dismissing any failed changes.</p>
+  <div id="queueList"></div><div class="inline"><button id="queueSync" class="primary">Sync now</button></div>
+</dialog>
+<dialog id="taskDialog">
+  <form method="dialog"><div class="panel-head"><h2>Add task</h2><button value="cancel">Close</button></div></form>
+  <label>Task<input id="content" maxlength="500"></label><label>Due date<input type="date" id="due"></label><button class="primary" id="saveTask">Save task</button>
+</dialog>
+<dialog id="scheduleDialog" class="schedule-dialog">
+  <div class="panel-head"><h2 id="scheduleTitle">Reschedule tasks</h2><button id="closeSchedule">Close</button></div>
+  <div id="scheduleSelection">
+    <div class="schedule-filters">
+      <label>Show<select id="scheduleFilter"><option value="all">All active tasks</option><option value="today">Today &amp; overdue</option><option value="overdue">Overdue only</option><option value="upcoming">Upcoming</option><option value="undated">No due date</option></select></label>
+      <label>Find tasks<input type="search" id="scheduleSearch" placeholder="Search by title or subject"></label>
+    </div>
+    <div class="selection-actions"><button id="selectVisible">Select visible</button><button id="clearSelection">Clear selection</button><span class="muted small" id="selectedCount">0 selected</span></div>
+    <div id="scheduleList" class="schedule-list"></div>
+  </div>
+  <p id="singleScheduleName" hidden></p>
+  <div class="quick-dates" aria-label="Quick reschedule dates">
+    <button data-date-offset="0">Today</button><button data-date-offset="1">Tomorrow</button><button data-date-offset="7">Next week (+7 days)</button>
+  </div>
+  <label>New due date<input type="date" id="scheduleDate" required></label>
+  <p class="muted small" id="scheduleSummary"></p>
+  <div id="scheduleResult" class="small" role="status"></div>
+  <button class="primary" id="applySchedule">Reschedule</button>
+</dialog>
 <dialog id="allDialog"><form method="dialog"><div class="panel-head"><h2>All active tasks</h2><button value="cancel">Close</button></div></form><div id="allList"></div></dialog>
-<dialog id="customDialog"><form method="dialog"><div class="panel-head"><h2>Custom timer</h2><button value="cancel">Close</button></div></form><label>Focus minutes<input type="number" id="customFocus" min="1" max="180" value="50"></label><label>Break minutes<input type="number" id="customBreak" min="0" max="60" value="10"></label><button class="primary" id="applyCustom">Apply</button></dialog><script src="renderer.js"></script></body></html>
+<dialog id="customDialog"><form method="dialog"><div class="panel-head"><h2>Custom timer</h2><button value="cancel">Close</button></div></form><label>Focus minutes<input type="number" id="customFocus" min="1" max="180" value="50"></label><label>Break minutes<input type="number" id="customBreak" min="0" max="60" value="10"></label><button class="primary" id="applyCustom">Apply</button></dialog>
+<script src="renderer.js"></script>
+</body>
+</html>
