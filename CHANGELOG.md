@@ -1,5 +1,44 @@
 # Changelog
 
+## Linux and Windows — 0.3.0-3 (Alpha v3)
+
+Published 2 January 2027.
+
+### Added
+- Calendar view and local Quick Notes.
+- Offline task cache and queued supported task edits with retry/review handling.
+- Custom dashboard panel visibility and timer placement.
+- System tray integration, optional close-to-tray, dedicated distraction-free focus mode and UI scaling.
+
+### Refined
+- Separate rounded Pomodoro, Deep Focus and Custom buttons.
+- More space for Upcoming and a smaller Completion panel.
+- Rounded outer corners in normal mode; square maximized/fullscreen windows.
+- Preserved the opaque monochrome dashboard, clean initial state and Todoist workflows.
+- Arch permission-safe installer retained; Windows native corner clipping and bundled runtime.
+
+### Verification
+- Linux: 33 automated tests, staged archive and permission-safe installer checks.
+- Windows: 37 automated tests, native Windows window smoke tests and x64 setup generation.
+- Release assets and SHA-256 checksums published. Physical Linux compositor and Windows installation testing and live Todoist checks remain pending.
+
+## Android — 0.2.0-alpha (Alpha v2)
+
+Published 2 January 2027.
+
+### Added
+- Calendar view and local Quick Notes.
+- Offline task caching and queued supported edits.
+- Dashboard panel ordering and visibility.
+- Four customizable and resizable home-screen widgets: completion circle, scheduled tasks, focus timer and next task.
+- Playful Hinglish incomplete-task reminders, with a configurable 2/3-hour interval during 08:00–23:59.
+- Configurable daily study summary notification (default 22:00).
+
+### Verification and limits
+- Scheduling/calendar and offline-queue tests, Gradle APK compilation, signature and checksum verification passed.
+- Debug-signed alpha; physical Android, launcher widget, notification timing and live Todoist testing remain pending.
+- Local notes, timer history and dashboard preferences do not sync across devices.
+
 ## Windows — 0.2.0-7 (Alpha v2)
 
 ### Added

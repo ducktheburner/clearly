@@ -8,129 +8,126 @@
 <p align="center">
   <a href="https://github.com/ducktheburner/clearly/releases">Downloads</a> ·
   <a href="INSTALL.md">Installation</a> ·
-  <a href="CHANGELOG.md">Changelog</a> ·
-  <a href="https://github.com/ducktheburner/clearly/tree/windows-dev/windows">Windows source</a> ·
-  <a href="https://github.com/ducktheburner/clearly/tree/android-dev/android">Android source</a>
+  <a href="CHANGELOG.md">Changelog</a>
 </p>
 
-## Overview
+Clearly brings your studies, tasks, notes, calendar and focus timer together in a clean, opaque monochrome interface. A fresh installation starts with USER, empty task lists and 0% progress — no personal example data.
 
-Clearly brings your study tasks, focus timer and daily progress into one distraction-free dashboard. It uses a compact, opaque black-and-white interface, without decorative images, transparency or visible scrollbars. Longer task lists can still scroll when needed.
+## Download Clearly
 
-| Platform | Version | Status |
-| --- | --- | --- |
-| Arch Linux | **0.2.0-7 — Alpha v2** | Compact monochrome desktop |
-| Windows 10/11 (x64) | **0.2.0-7 — Alpha v2** | Compact monochrome desktop, EXE installer |
-| Android 8.0+ | **0.1.0-alpha — Alpha v1** | Native Android test build |
+**Latest alpha releases · 2 January 2027**
+
+| Platform | Version | Download | Release notes |
+| --- | --- | --- | --- |
+| Arch Linux | 0.3.0-3 | [ZIP](https://github.com/ducktheburner/clearly/releases/download/v0.3.0-3/Clearly-0.3.0-3-Arch.zip) | [Linux release](https://github.com/ducktheburner/clearly/releases/tag/v0.3.0-3) |
+| Windows 10/11 (x64) | 0.3.0-3 | [Setup EXE](https://github.com/ducktheburner/clearly/releases/download/windows-v0.3.0-3/Clearly-0.3.0-3-Windows-x64-Setup.exe) | [Windows release](https://github.com/ducktheburner/clearly/releases/tag/windows-v0.3.0-3) |
+| Android 8.0+ | 0.2.0-alpha | [APK](https://github.com/ducktheburner/clearly/releases/download/android-v0.2.0-alpha/Clearly-Android-0.2.0-alpha.apk) | [Android release](https://github.com/ducktheburner/clearly/releases/tag/android-v0.2.0-alpha) |
+
+All three builds are alpha pre-releases. Download the platform-specific asset, not GitHub's automatically generated source-code ZIP. Each release includes a SHA-256 checksum file.
 
 ## Features
 
-- Connect your own Todoist account using an API token and choose a project or all projects.
-- Sync today's tasks, overdue tasks and upcoming scheduled tasks.
-- Add and complete tasks; reschedule individual tasks or up to 100 selected tasks at once.
+### Available on desktop and Android
+
+- Todoist integration: sync tasks and projects, create and complete tasks, and reschedule tasks.
+- Today's tasks, overdue tasks and upcoming schedules.
 - Pomodoro (50/10), Deep Focus (90/15) and custom focus sessions.
-- Daily task completion percentage and focused-time tracking.
-- Clean initial state: USER, empty task lists and 0% progress.
-- No Discord or Spotify integrations.
+- Daily completion percentage and focused-time tracking.
+- Calendar view for scheduled tasks.
+- Quick Notes, stored locally.
+- Offline mode: cached tasks and queued supported edits that can sync when connectivity returns.
+- Customizable dashboard.
+- Minimal black-and-white design, without a visible outer scrollbar; longer lists remain scrollable.
+- No Spotify or Discord integrations.
 
-### Arch Linux
+### Linux and Windows
 
-- Electron 40 using Arch's system Electron package.
-- Compact opaque monochrome dashboard and separate window controls.
-- Minimize, maximize/restore, close and fullscreen (F11).
-- KDE Plasma, Hyprland and Niri compatibility targets. GNOME is expected to use the same Wayland/X11 launch path.
-- Native Wayland support, with an XWayland fallback.
-- Niri Float / Tile control and optional floating configuration example.
-
-Desktop compositor behavior has not been tested on each real desktop environment.
-
-### Windows
-
-- Same compact opaque monochrome dashboard and core features as the Linux release.
-- Supported Electron 45 runtime bundled in a standalone x64 setup executable.
-- Windows-specific app identity, app-menu and desktop shortcuts, screen-adaptive window size and secure local token storage using Windows DPAPI when available.
-- No separate Node.js, npm or Electron installation required.
-
-The Windows alpha passed 23 automated tests and a live Electron startup smoke test on a Windows GitHub Actions runner. The installer was built and its checksum verified; real-PC installation and live-account testing remain pending.
+- Dedicated distraction-free focus mode and fullscreen (F11).
+- Optional system tray and close-to-tray behavior.
+- Adjustable UI scaling; show/hide dashboard panels and change the timer side.
+- Separate rounded timer preset buttons, larger Upcoming section and more compact Completion section.
+- Rounded outer window corners in normal mode; square edges when maximized or fullscreen.
+- Individual and bulk task rescheduling.
+- Linux: Arch system Electron 40, Wayland/X11 support and KDE Plasma, Hyprland, Niri and GNOME compatibility targets.
+- Windows: bundled Electron 45 and a per-user setup EXE; no separate runtime installation.
 
 ### Android
 
-The native Java companion has the same core task and focus features without a heavyweight cross-platform runtime. Its four launcher widgets are:
+Native Java app for Android 8.0+, with configurable dashboard order and visibility.
 
-| Widget | Suggested home-screen size |
+| Home-screen widget | Suggested size |
 | --- | --- |
 | Task completion circle | 2 × 2 |
 | Scheduled tasks | 4 × 3 |
 | Focus timer | 4 × 2 |
 | Next task | 4 × 2 |
 
-Task reminders are configurable at 2-hour or 3-hour intervals (3 hours by default) and can be disabled. They show due or overdue incomplete tasks only, between **08:00 and 23:59** local time. Android background scheduling and battery management may delay delivery. Notification permission and a successful Todoist sync are required.
+All four widgets support launcher resizing and per-widget appearance settings, including monochrome themes and text scaling. Applicable widgets offer task filters; the scheduled widget supports up to six rows.
+
+- Playful Hinglish reminders for incomplete due or overdue tasks every 2 or 3 hours (default 3).
+- Reminders only between **08:00 and 23:59** local time.
+- Configurable daily study summary notification (default 22:00).
+- Notifications can be disabled. Delivery depends on Android permissions, cached task availability, scheduling and battery management.
 
 ## Installation
 
 ### Arch Linux
 
-Download [Clearly 0.2.0-7 for Arch Linux](https://github.com/ducktheburner/clearly/releases/tag/v0.2.0-7) from its release Assets. Extract it as your normal user and open a terminal in the extracted folder:
+Download the [latest Arch ZIP](https://github.com/ducktheburner/clearly/releases/download/v0.3.0-3/Clearly-0.3.0-3-Arch.zip), extract as a normal user and open a terminal in the extracted folder:
 
 ```bash
 makepkg -si
 ```
 
 > [!IMPORTANT]
-> If makepkg reports a write-permission error for `$BUILDDIR`, run:
+> If makepkg reports a write-permission or `$BUILDDIR` error, use:
 >
 > ```bash
 > bash install.sh
 > ```
 >
-> You can also use this permission-safe installer from the start. It builds in a fresh user-owned temporary directory without changing the extracted folder's permissions. Do not run makepkg or install.sh with sudo.
+> This can also be used as your first installation method. It builds in a fresh user-owned temporary directory without changing ownership or permissions of your extracted files. Never run either build command with sudo.
 
-The package requires Arch's `electron40`, Bash and normal package-building tools; Node.js runs the build-time tests. There is no npm/Electron download step. Open Clearly from the application menu after installation.
+The Arch package uses system Electron 40 and standard Arch package tools. Quit any running Clearly instance (including its tray icon) before upgrading. See [INSTALL.md](INSTALL.md) for dependencies and troubleshooting.
 
-For dependencies, upgrades, uninstalling and compositor troubleshooting, see [INSTALL.md](INSTALL.md).
+### Windows
 
-### Windows 10/11 (64-bit)
+Download the [x64 setup EXE](https://github.com/ducktheburner/clearly/releases/download/windows-v0.3.0-3/Clearly-0.3.0-3-Windows-x64-Setup.exe), verify its checksum and follow the installer prompts. Clearly can be launched from the Start menu or desktop shortcut. Windows 10/11 x64 only.
 
-Download `Clearly-0.2.0-7-Windows-x64-Setup.exe` from [Releases](https://github.com/ducktheburner/clearly/releases) when published, or extract the setup EXE from the [successful Windows Actions build](https://github.com/ducktheburner/clearly/actions/runs/52366743396). Verify the SHA-256 checksum and run the setup wizard. Launch Clearly from the Start menu or desktop shortcut.
-
-**Alpha notice:** The installer is unsigned, so Windows may display a publisher warning. Only use the trusted repository and respect your device's security settings. Windows x64 only; ARM64 and 32-bit builds are not provided.
+The alpha installer is unsigned; respect your device's security settings. Real-PC installation testing remains pending.
 
 ### Android
 
-Download the APK from [Clearly Android Alpha v1](https://github.com/ducktheburner/clearly/releases/tag/android-v0.1.0-alpha), or get it from the [successful Android Actions build](https://github.com/ducktheburner/clearly/actions/runs/52352348400). Extract the Actions artifact ZIP if needed, open the APK on your Android device and follow Android's prompts.
+Download the [APK](https://github.com/ducktheburner/clearly/releases/download/android-v0.2.0-alpha/Clearly-Android-0.2.0-alpha.apk), verify the checksum and follow Android's installation prompts if permitted. Add widgets through your launcher and enable reminders in Clearly's settings.
 
-Open Clearly and connect Todoist. To add widgets, long-press your launcher home screen and select Clearly. Enable reminders and allow notification permission in Settings.
-
-**Alpha notice:** The APK is debug-signed, not a production-signed Play Store build. Future CI builds may use a different debug key. The minimum supported Android API is 26 (Android 8.0).
+This is a debug-signed alpha, not a production-signed Play Store build. If an update has an incompatible signature, first sync pending task edits and back up any needed local data. Uninstalling removes local app data, including notes and preferences.
 
 ## Connect Todoist
 
-1. Open Settings inside Clearly.
-2. Copy your Todoist API token from your Todoist account's integration/developer settings.
-3. Paste the token into Clearly and save; then sync.
-4. Choose a project if desired.
+1. Open Clearly's Settings.
+2. Copy your own Todoist API token from your Todoist account settings.
+3. Paste it into Clearly, save and sync.
+4. Choose a project or all projects.
 
-Do not publish API tokens, private task data or credentials in GitHub commits, issues or screenshots. On Linux, secure token storage depends on the available keyring; without one, the token is session-only. Windows uses DPAPI through Electron safeStorage when available, with a session-only fallback. Android stores its token using Android Keystore encryption.
+Never share your token in GitHub issues, commits, screenshots or public posts. Linux uses secure keyring storage when available; Windows uses DPAPI when available. Both have a session-only fallback. Android uses Android Keystore encryption for the token. Local notes, task caches, preferences and timer history are device-local; the cache and notes are not encrypted as a whole.
 
-Rescheduling sends due-date updates to Todoist and attempts to preserve supported timed/recurring schedules. Verify any uncertain or partial update in Todoist before retrying.
+Offline task operations are limited to supported edits. Check uncertain or partially synced updates in Todoist before retrying. Desktop timer and notes data do not automatically sync to other devices.
 
-## Development
+## Source and development
 
-Arch package: run `makepkg -si` in the extracted release source-package folder to build and run its checks.
+| Platform | Source |
+| --- | --- |
+| Linux 0.3.0-3 | [Tagged release source](https://github.com/ducktheburner/clearly/tree/v0.3.0-3) |
+| Windows | [windows-dev](https://github.com/ducktheburner/clearly/tree/windows-dev/windows) |
+| Android | [android-dev](https://github.com/ducktheburner/clearly/tree/android-dev/android) |
 
-Windows source and automated build workflow are on the [windows-dev branch](https://github.com/ducktheburner/clearly/tree/windows-dev/windows). From its `windows/` folder, with Node.js 24 on Windows:
-
-```powershell
-npm install
-npm test
-npm run smoke
-npm run dist
-```
-
-Android source and automated build workflow are maintained on the [android-dev branch](https://github.com/ducktheburner/clearly/tree/android-dev). The native project uses JDK 17, Android SDK 35 and Gradle 8.10.2.
+The root source package on `main` is still the older desktop 0.2.0-7 snapshot. Use the latest Linux release ZIP or tagged source to build 0.3.0-3; the Windows and Android source remains on dedicated branches. See [INSTALL.md](INSTALL.md) for build commands.
 
 ## Verification and limitations
 
-The Arch 0.2.0-7 source passed all 20 automated tests. The Windows build passed 23 automated tests, a real Electron renderer startup test on Windows CI, setup generation and SHA-256 verification. The Android alpha passed Java logic tests, APK compilation and signature verification in GitHub Actions. Live Todoist interactions, physical-device installation, Android launcher widgets, background scheduling and real compositor behavior still need testing. These are alpha builds, not production releases.
+- Linux: 33 automated tests passed; archive and permission-safe installer checks passed in staging. Real Arch installation and individual compositor behavior still need testing.
+- Windows: 37 automated tests and Windows CI native-window smoke checks passed; installer and SHA-256 verified. Real-PC setup and live account testing remain pending.
+- Android: scheduling/calendar and offline-queue tests, APK compilation, signature and checksum verification passed. Physical-device, widget/launcher and background-notification timing tests remain pending.
+- Live Todoist account interactions have not been verified for these releases.
 
-See [CHANGELOG.md](CHANGELOG.md) for changes and [LICENSE](LICENSE) for the existing source license. Todoist and its marks belong to their respective owners. Clearly is an independent project, not an official Todoist client.
+See [CHANGELOG.md](CHANGELOG.md) for version history and [LICENSE](LICENSE) for the existing license. Clearly is an independent project, not an official Todoist client.
