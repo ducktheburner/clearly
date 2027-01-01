@@ -1,7 +1,7 @@
 'use strict';
 
 // Keep compositor-specific behavior isolated from the study functionality.
-function desktopSession(env=process.env, ozone='', platform='linux'){
+function desktopSession(env=process.env, ozone='',platform='linux'){
   if(platform!=='linux')return {niri:false,wayland:false};
   const desktops=[env.XDG_CURRENT_DESKTOP,env.XDG_SESSION_DESKTOP,env.DESKTOP_SESSION]
     .filter(Boolean).join(':').toLowerCase().split(':');
@@ -9,6 +9,12 @@ function desktopSession(env=process.env, ozone='', platform='linux'){
   const x11=ozone==='x11'||env.CLEARLY_X11==='1';
   const wayland=!x11&&(ozone==='wayland'||env.XDG_SESSION_TYPE==='wayland'||Boolean(env.WAYLAND_DISPLAY)||niri);
   return {niri:niri&&wayland,wayland};
+}
+
+// Electron 40 needs an alpha-enabled native surface to clip frameless corners.
+function windowSurface(env=process.env){
+  const squareCorners=env.CLEARLY_SQUARE_CORNERS==='1';
+  return {squareCorners,transparent:!squareCorners,backgroundColor:squareCorners?'#101010':'#00000000'};
 }
 
 function initialWindow(workArea){
@@ -32,4 +38,4 @@ async function toggleNiriFloating(execFile, pid=process.pid){
   const id=ownNiriWindow(JSON.parse(stdout),pid);
   await execFile('niri',['msg','action','toggle-window-floating','--id',String(id)],options);
 }
-module.exports={desktopSession,initialWindow,ownNiriWindow,toggleNiriFloating};
+module.exports={desktopSession,windowSurface,initialWindow,ownNiriWindow,toggleNiriFloating};

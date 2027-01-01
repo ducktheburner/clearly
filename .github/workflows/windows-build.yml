@@ -22,7 +22,7 @@ jobs:
         with:
           node-version: '24'
       - name: Install pinned build tools
-        run: npm install --no-audit --no-fund
+        run: npm ci --no-audit --no-fund
       - name: Unit and compatibility tests
         run: npm test
       - name: Windows Electron runtime smoke
@@ -33,7 +33,7 @@ jobs:
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
-          $name = 'Clearly-0.2.0-7-Windows-x64-Setup.exe'
+          $name = 'Clearly-0.3.0-3-Windows-x64-Setup.exe'
           $exe = Join-Path 'dist' $name
           if (!(Test-Path $exe)) { throw 'Installer missing' }
           $stream = [System.IO.File]::OpenRead((Resolve-Path $exe))
@@ -49,7 +49,7 @@ jobs:
           Write-Output $hash
       - uses: actions/upload-artifact@v4
         with:
-          name: Clearly-0.2.0-7-Windows-x64
+          name: Clearly-0.3.0-3-Windows-x64
           path: windows/artifact/
           if-no-files-found: error
           retention-days: 30

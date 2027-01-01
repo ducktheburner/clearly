@@ -1,9 +1,9 @@
 {
   "name": "clearly",
   "productName": "Clearly",
-  "version": "0.2.0-7",
+  "version": "0.3.0-3",
   "private": true,
-  "description": "Clearly monochrome study dashboard for Windows",
+  "description": "Clearly monochrome study workspace for Windows",
   "author": "Clearly contributors",
   "main": "src/main.cjs",
   "scripts": {
@@ -20,12 +20,26 @@
     "appId": "io.github.ducktheburner.clearly",
     "productName": "Clearly",
     "asar": true,
-    "files": ["src/**/*", "package.json", "LICENSE"],
-    "directories": {"output": "dist"},
+    "files": [
+      "src/**/*",
+      "package.json",
+      "LICENSE",
+      "CHANGELOG.md"
+    ],
+    "directories": {
+      "output": "dist"
+    },
     "win": {
-      "target": [{"target": "nsis", "arch": ["x64"]}],
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
       "icon": "src/clearly.png",
-      "artifactName": "Clearly-0.2.0-7-Windows-x64-Setup.exe",
+      "artifactName": "Clearly-0.3.0-3-Windows-x64-Setup.exe",
       "requestedExecutionLevel": "asInvoker"
     },
     "nsis": {

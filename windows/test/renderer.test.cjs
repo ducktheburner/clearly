@@ -51,7 +51,7 @@ test('renderer initializes and responds to timer and settings controls with only
   assert.equal(get('timerText').textContent,'25:00');
   get('settingsBtn').onclick();assert.equal(get('settingsDialog').open,true);
   get('name').value='New name';await get('saveSettings').onclick();
-  assert.equal(calls.length,1);assert.deepEqual(Object.keys(calls[0]).sort(),['name','project','top']);
+  assert.equal(calls.length,1);assert.deepEqual(Object.keys(calls[0]).sort(),['closeToTray','name','project','top','trayEnabled','zoom']);
   assert.equal(get('settingsDialog').open,false);
   assert.equal(get('greeting').children[1].textContent,'New name');
   assert.equal(get('toast').textContent,'');
